@@ -1297,7 +1297,7 @@ export async function saveOnboardingApiKey(
       const probe = await validateProviderCredential(envKey, trimmed)
 
       if (!probe.ok && probe.reachable) {
-        return { ok: false, message: probe.message || 'That API key was rejected by Bifrost.' }
+        return { ok: false, message: probe.message || 'That API key was rejected by the gateway.' }
       }
     } catch {
       // Probe couldn't run at all — proceed to save (offline tolerance).

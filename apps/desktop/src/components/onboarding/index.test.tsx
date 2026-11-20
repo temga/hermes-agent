@@ -53,9 +53,9 @@ describe('onboarding Picker', () => {
     render(<Picker ctx={ctx} />)
 
     expect(screen.getByText('Nous Portal')).toBeTruthy()
-    // Bifrost edition: the Bifrost Gateway row leads and is the only recommended one.
-    expect(screen.getByText('Bifrost Gateway')).toBeTruthy()
-    expect(screen.getByText('Recommended').closest('button')?.textContent).toContain('Bifrost Gateway')
+    // Bifrost edition: the Нейрошлюз row leads and is the only recommended one.
+    expect(screen.getByText('Нейрошлюз')).toBeTruthy()
+    expect(screen.getByText('Recommended').closest('button')?.textContent).toContain('Нейрошлюз')
     // Fireworks stays behind the disclosure with the other alternatives; only
     // Nous Portal is visible before the user expands the list.
     expect(screen.queryByText('Fireworks AI')).toBeNull()
@@ -79,15 +79,15 @@ describe('onboarding Picker', () => {
     expect(screen.getByText('Anthropic Account')).toBeTruthy()
     expect(screen.getByText('ChatGPT or Codex Subscription')).toBeTruthy()
     expect(screen.queryByText('Other sign-in options')).toBeNull()
-    // Only the always-shown Bifrost Gateway row carries the badge without Nous Portal.
-    expect(screen.getByText('Recommended').closest('button')?.textContent).toContain('Bifrost Gateway')
+    // Only the always-shown Нейрошлюз row carries the badge without Nous Portal.
+    expect(screen.getByText('Recommended').closest('button')?.textContent).toContain('Нейрошлюз')
   })
 
   it('keeps the clicked provider when the key form remounts', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
     const first = render(<Picker ctx={ctx} />)
 
-    fireEvent.click(screen.getByText('Bifrost Gateway'))
+    fireEvent.click(screen.getByText('Нейрошлюз'))
     expect(screen.queryByText('OpenRouter')).toBeNull()
 
     // A saved key hands over to the model-confirm step, which unmounts the picker; coming back
@@ -95,7 +95,7 @@ describe('onboarding Picker', () => {
     first.unmount()
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getAllByText(/Bifrost/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Нейрошлюз/).length).toBeGreaterThan(0)
     expect(screen.queryByText('OpenRouter')).toBeNull()
   })
 
@@ -131,7 +131,7 @@ describe('onboarding Picker', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
 
-    fireEvent.click(screen.getByText('Bifrost Gateway'))
+    fireEvent.click(screen.getByText('Нейрошлюз'))
     expect(screen.queryByText('Nous Portal')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }))

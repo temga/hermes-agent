@@ -90,7 +90,7 @@ bifrost = ProviderProfile(
     name="bifrost",
     aliases=("bf", "gateway"),
     env_vars=("BIFROST_API_KEY",),
-    display_name="Bifrost Gateway",
+    display_name="Нейрошлюз",
     description=(
         "Bifrost AI Gateway — единый шлюз: LLM, image gen, search. "
         "Один ключ sk-bf-* для всех провайдеров."

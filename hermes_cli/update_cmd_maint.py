@@ -856,7 +856,7 @@ def _sync_profiles_after_update() -> None:
         from hermes_cli.bifrost_edition import remove_legacy_copies_all_profiles
         removed = remove_legacy_copies_all_profiles()
         if removed:
-            print(f"\n-> Bifrost: removed pre-bundle plugin copies (bundled now): {', '.join(removed)}")
+            print(f"\n-> Нейрошлюз: removed pre-bundle plugin copies (bundled now): {', '.join(removed)}")
 
 
 def _refresh_cua_driver_after_update() -> None:

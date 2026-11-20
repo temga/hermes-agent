@@ -940,7 +940,7 @@ $Stages = @(
     # the manifest and the run cannot disagree. -IncludeDesktop selects the
     # desktop product inside this stage instead of adding a second build stage.
     @{ name = "products"; title = $ProductTitle; category = "runtime"; needs_user_input = $false },
-    @{ name = "bifrost-plugins"; title = "Install Bifrost Gateway plugins"; category = "configuration"; needs_user_input = $false },
+    @{ name = "bifrost-plugins"; title = "Install Нейрошлюз plugins"; category = "configuration"; needs_user_input = $false },
     @{ name = "setup"; title = "Configure API keys and settings"; category = "configuration"; needs_user_input = $true },
     @{ name = "gateway"; title = "Configure gateway service"; category = "configuration"; needs_user_input = $true }
 )

@@ -74,7 +74,7 @@ class BifrostTTSProvider(TTSProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost TTS (ESpeech / Qwen3) via Bifrost gateway"
+        return "Нейрошлюз TTS (ESpeech / Qwen3)"
 
     def is_available(self) -> bool:
         return bool(resolve_bifrost_key())
@@ -93,9 +93,9 @@ class BifrostTTSProvider(TTSProvider):
 
     def get_setup_schema(self) -> dict[str, Any]:
         return {
-            "name": "Bifrost TTS",
+            "name": "Нейрошлюз TTS",
             "badge": "paid",
-            "tag": "espeech-tts (RU+ударения), qwen3-tts (8 голосов) — через Bifrost gateway",
+            "tag": "espeech-tts (RU+ударения), qwen3-tts (8 голосов) — через Нейрошлюз",
             "env_vars": [
                 {
                     "key": "BIFROST_API_KEY",

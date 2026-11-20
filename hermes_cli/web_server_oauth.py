@@ -163,7 +163,7 @@ _OAUTH_PROVIDER_CATALOG: tuple[dict[str, Any], ...] = (
     # Bifrost Gateway: API-key provider (sk-bf-*). Surfaced on the Accounts tab as a
     # connected-provider card; clicking it jumps to the Keys tab (key-entry form),
     # and disconnect clears BIFROST_API_KEY from .env via the env-var lifecycle.
-    {"id": "bifrost", "name": "Bifrost Gateway", "flow": "external", "cli_command": "",
+    {"id": "bifrost", "name": "Нейрошлюз", "flow": "external", "cli_command": "",
      "docs_url": "https://router.rove-ai.ru", "status_fn": None},
 )
 _oauth_sessions: dict[str, dict[str, Any]] = {}

@@ -120,7 +120,7 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     def get_setup_schema(self) -> dict:
         return {
-            "name": "Bifrost Gateway",
+            "name": "Нейрошлюз",
             "badge": "free",
             "env_vars": [
                 {"key": "BIFROST_API_KEY", "prompt": "Bifrost virtual key (sk-bf-*)",
@@ -162,7 +162,7 @@ class BifrostImageGenProvider(ImageGenProvider):
         api_key = resolve_bifrost_key()
         if not api_key:
             return error_response(
-                error="Bifrost key not found (set BIFROST_API_KEY or add a Bifrost custom provider)",
+                error="Нейрошлюз key not found (set BIFROST_API_KEY)",
                 error_type="auth_required",
                 provider=self.name,
                 model=model or DEFAULT_MODEL,

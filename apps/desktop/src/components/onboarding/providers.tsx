@@ -1,3 +1,4 @@
+import neuroshlyuzLogo from '@/assets/neuroshlyuz-logo.jpg'
 import { RowButton } from '@/components/ui/row-button'
 import { useI18n } from '@/i18n'
 import { Check, ChevronRight, Terminal } from '@/lib/icons'
@@ -134,7 +135,7 @@ export function BifrostProviderRow({ onClick }: { onClick: () => void }) {
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <BifrostMark className="size-5 shrink-0" />
-          <span className="text-[length:var(--conversation-text-font-size)] font-semibold">Bifrost Gateway</span>
+          <span className="text-[length:var(--conversation-text-font-size)] font-semibold">Нейрошлюз</span>
           <span className="inline-flex items-center gap-1.5 bg-primary px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-primary-foreground">
             <span aria-hidden="true" className="dither inline-block size-2 shrink-0" />
             {t.onboarding.recommended}
@@ -147,14 +148,9 @@ export function BifrostProviderRow({ onClick }: { onClick: () => void }) {
   )
 }
 
-// Compact inline SVG mark for Bifrost — avoids shipping asset files.
+// Нейрошлюз logo; rounded + clipped so the source JPEG's dark corners don't show.
 function BifrostMark({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <rect fill="#1a1a2e" height="24" rx="5" width="24" />
-      <path d="M6 18L10 6h4l4 12h-3l-1-3h-4l-1 3H6zm5-5h2l-1-3-1 3z" fill="#e94560" />
-    </svg>
-  )
+  return <img alt="" className={`${className ?? ''} rounded-[22%] object-cover`} src={neuroshlyuzLogo} />
 }
 
 export function ProviderRow({

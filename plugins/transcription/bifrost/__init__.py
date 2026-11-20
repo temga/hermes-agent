@@ -73,9 +73,9 @@ class BifrostSTTProvider(TranscriptionProvider):
 
     def get_setup_schema(self) -> dict[str, Any]:
         return {
-            "name": "Bifrost STT",
+            "name": "Нейрошлюз STT",
             "badge": "paid",
-            "tag": "whisper-1, whisper-podlodka-turbo, gigaam-v3 via Bifrost gateway",
+            "tag": "whisper-1, whisper-podlodka-turbo, gigaam-v3 через Нейрошлюз",
             "env_vars": [
                 {
                     "key": "BIFROST_API_KEY",
