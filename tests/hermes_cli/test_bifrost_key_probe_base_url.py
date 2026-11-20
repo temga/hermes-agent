@@ -51,3 +51,20 @@ def test_rejected_key_still_blocks_on_custom_gateway(monkeypatch, tmp_path):
     monkeypatch.setenv("BIFROST_BASE_URL", "https://gw.example/litellm/v1")
     out, _ = _validate(monkeypatch, status=401)
     assert out["ok"] is False and out["reachable"] is True
+
+
+def test_probe_reads_base_url_under_multiplexing(monkeypatch, tmp_path):
+    """The Desktop backend serves profiles multiplexed; an unscoped env read raised
+    UnscopedSecretError there and onboarding got HTTP 500 instead of a verdict."""
+    from agent.secret_scope import reset_multiplex_context, set_multiplex_context
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.delenv("BIFROST_BASE_URL", raising=False)
+    (tmp_path / ".env").write_text("BIFROST_BASE_URL=https://gw.example/litellm/v1\n", encoding="utf-8")
+    token = set_multiplex_context(True)
+    try:
+        out, seen = _validate(monkeypatch)
+    finally:
+        reset_multiplex_context(token)
+    assert seen == ["https://gw.example/litellm/v1/models"]
+    assert out["ok"] is True

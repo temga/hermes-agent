@@ -1193,7 +1193,8 @@ async def validate_provider_credential(body: EnvVarUpdate, request: Request):
         # Bifrost edition: probe the gateway the plugins will actually use, so a key issued by
         # a LiteLLM proxy behind BIFROST_BASE_URL is checked there, not against the default host.
         from hermes_cli.config import get_env_value
-        base = (get_env_value("BIFROST_BASE_URL") or "").strip().rstrip("/")
+        # The Desktop backend multiplexes profiles: an unscoped read raises, so read in the profile's scope.
+        base = (await config_scoped_to_thread(body.profile, lambda: get_env_value("BIFROST_BASE_URL")) or "").strip().rstrip("/")
         if base:
             url = (base if base.endswith("/v1") else base + "/v1") + "/models"
     if key == "GEMINI_API_KEY":
