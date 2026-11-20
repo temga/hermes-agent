@@ -60,6 +60,12 @@ class BifrostMCPClient:
             # Notification accepted — no body
             return {}
         resp.raise_for_status()
+        if "text/event-stream" in resp.headers.get("content-type", ""):
+            # LiteLLM answers every POST as one SSE event; Bifrost answers plain JSON.
+            for line in resp.text.splitlines():
+                if line.startswith("data:"):
+                    return json.loads(line[5:])
+            return {}
         return resp.json()
 
     def _ensure_initialized(self) -> None:
