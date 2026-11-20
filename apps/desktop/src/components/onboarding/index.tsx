@@ -93,7 +93,7 @@ export interface ApiKeyOption {
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
     id: 'bifrost',
-    name: 'Bifrost Gateway',
+    name: 'Нейрошлюз',
     envKey: 'BIFROST_API_KEY',
     docsUrl: 'https://router.rove-ai.ru',
     placeholder: 'sk-bf-...'

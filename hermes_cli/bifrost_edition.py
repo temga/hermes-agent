@@ -112,5 +112,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:  # Bifrost setup is optional: never fail the install over it.
-        print(f"[!] Bifrost setup failed: {exc}", file=sys.stderr)
+        print(f"[!] Нейрошлюз: ошибка настройки: {exc}", file=sys.stderr)
         sys.exit(0)

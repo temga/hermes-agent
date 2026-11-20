@@ -154,9 +154,9 @@ class BifrostWebSearchProvider(WebSearchProvider):
 
     def get_setup_schema(self) -> dict:
         return {
-            "name": "Bifrost Gateway (MCP)",
+            "name": "Нейрошлюз (MCP)",
             "badge": "paid",
-            "tag": "web_search, tg_search, crawl via NeuralDeep — through Bifrost MCP",
+            "tag": "web_search, tg_search, crawl via NeuralDeep — through Нейрошлюз MCP",
             "env_vars": [
                 {
                     "key": "BIFROST_API_KEY",
@@ -189,7 +189,7 @@ class BifrostWebSearchProvider(WebSearchProvider):
         """
         client = self._get_client()
         if not client:
-            logger.warning("Bifrost key not set — Bifrost search unavailable")
+            logger.warning("Нейрошлюз key not set — search unavailable")
             return {"success": False, "error": "Bifrost key not set"}
 
         results: list[dict[str, Any]] = []

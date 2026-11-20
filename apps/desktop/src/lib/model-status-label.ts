@@ -44,7 +44,7 @@ export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   'qwen-oauth': 'Qwen Code',
   xai: 'xAI',
   'xai-oauth': 'xAI Grok',
-  bifrost: 'Bifrost Gateway'
+  bifrost: 'Нейрошлюз'
 }
 
 export function providerDisplayName(provider: string): string {

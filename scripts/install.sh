@@ -537,7 +537,7 @@ stage_record() {
         python-deps)   echo "Install Python dependencies|runtime|false" ;;
         config)        echo "Prepare config and skills|configuration|false" ;;
         products)      products_record ;;
-        bifrost-plugins) echo "Install Bifrost Gateway plugins|configuration|false" ;;
+        bifrost-plugins) echo "Install Нейрошлюз plugins|configuration|false" ;;
         setup)         echo "Configure API keys and settings|configuration|true" ;;
         gateway)       echo "Configure gateway service|configuration|true" ;;
         desktop)       echo "Build desktop app|runtime|false" ;;

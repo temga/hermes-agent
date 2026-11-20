@@ -1209,7 +1209,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-bogus', 'Bifrost Gateway', {
+    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-bogus', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1235,7 +1235,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ name: 'Bifrost Gateway', slug: 'bifrost', models: [model] }] }
+        return { providers: [{ name: 'Нейрошлюз', slug: 'bifrost', models: [model] }] }
       }
 
       if (path.startsWith('/api/model/recommended-default?')) {
@@ -1249,7 +1249,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Bifrost Gateway', {
+    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1279,7 +1279,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ name: 'Bifrost Gateway', slug: 'bifrost', models: [model] }] }
+        return { providers: [{ name: 'Нейрошлюз', slug: 'bifrost', models: [model] }] }
       }
 
       if (path.startsWith('/api/model/recommended-default?')) {
@@ -1293,7 +1293,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Bifrost Gateway', {
+    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1315,7 +1315,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       }
 
       if (path.startsWith('/api/model/options')) {
-        return { providers: [{ name: 'Bifrost Gateway', slug: 'bifrost', models: [model] }] }
+        return { providers: [{ name: 'Нейрошлюз', slug: 'bifrost', models: [model] }] }
       }
 
       if (path.startsWith('/api/model/recommended-default?')) {
@@ -1331,12 +1331,12 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Bifrost Gateway', {
+    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
     expect(result.ok).toBe(false)
-    expect(result.message).toContain('Bifrost Gateway')
+    expect(result.message).toContain('Нейрошлюз')
     expect(result.message).toContain(detail)
     expect($desktopOnboarding.get().flow.status).not.toBe('confirming_model')
   })
