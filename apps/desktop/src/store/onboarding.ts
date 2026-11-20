@@ -89,7 +89,7 @@ export interface DesktopOnboardingState {
   configured: boolean | null
   flow: OnboardingFlow
   mode: OnboardingMode
-  /** The provider row the user picked for the API-key form (e.g. BIFROST_API_KEY), or null for
+  /** The provider row the user picked for the API-key form (e.g. NEUROSHLYUZ_API_KEY), or null for
    *  the full catalog. Kept here beside `mode`, not in the Picker: the picker unmounts while a
    *  save runs the model-confirm step, and a remount must still show that one provider. */
   apiKeyEnv?: null | string
@@ -1286,13 +1286,13 @@ export async function saveOnboardingApiKey(
   // provider probes, self-hosted endpoints). We now save the value as-is and
   // let the user proceed; an actually-bad key surfaces later at chat time.
   //
-  // Exception: BIFROST_API_KEY. The Bifrost gateway is our own infrastructure
+  // Exception: NEUROSHLYUZ_API_KEY. The Bifrost gateway is our own infrastructure
   // (router.rove-ai.ru), not behind corporate proxies or regional blocks, so a
   // 401/403 from its /v1/models probe definitively means a bad key. Validating
   // here catches mistyped keys at onboarding instead of letting the user
   // discover the failure at first chat. Network errors (reachable=false) still
   // don't block — same offline-tolerance contract as the local endpoint path.
-  if (envKey === 'BIFROST_API_KEY') {
+  if (envKey === 'NEUROSHLYUZ_API_KEY') {
     try {
       const probe = await validateProviderCredential(envKey, trimmed)
 

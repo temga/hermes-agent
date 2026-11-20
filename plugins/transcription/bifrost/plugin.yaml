@@ -4,7 +4,7 @@ description: "Нейрошлюз STT backend. Routes audio transcription through
 author: temga
 kind: backend
 requires_env:
-  - name: BIFROST_API_KEY
+  - name: NEUROSHLYUZ_API_KEY
     description: "Нейрошлюз virtual key (sk-bf-*). Same key as LLM provider."
     url: "https://router.rove-ai.ru"
     secret: true

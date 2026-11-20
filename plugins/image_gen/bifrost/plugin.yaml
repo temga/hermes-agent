@@ -4,4 +4,4 @@ description: "Нейрошлюз image generation backend. Routes through Ней
 author: temga
 kind: backend
 requires_env:
-  - BIFROST_API_KEY
+  - NEUROSHLYUZ_API_KEY

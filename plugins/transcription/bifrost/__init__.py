@@ -2,7 +2,7 @@
 
 Routes audio transcription through the gateway's OpenAI-compatible
 ``POST /v1/audio/transcriptions`` endpoint. Uses the same
-``BIFROST_API_KEY`` (sk-bf-*) as the LLM provider.
+``NEUROSHLYUZ_API_KEY`` (sk-bf-*) as the LLM provider.
 
 Available models (via NeuralDeep upstream):
   - ``neuraldeep/whisper-1``              — standard OpenAI Whisper
@@ -78,7 +78,7 @@ class BifrostSTTProvider(TranscriptionProvider):
             "tag": "whisper-1, whisper-podlodka-turbo, gigaam-v3 через Нейрошлюз",
             "env_vars": [
                 {
-                    "key": "BIFROST_API_KEY",
+                    "key": "NEUROSHLYUZ_API_KEY",
                     "prompt": "Bifrost API key (sk-bf-*)",
                     "url": "https://router.rove-ai.ru",
                 },

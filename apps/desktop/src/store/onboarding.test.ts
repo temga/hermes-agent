@@ -1209,7 +1209,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-bogus', 'Нейрошлюз', {
+    const result = await saveOnboardingApiKey('NEUROSHLYUZ_API_KEY', 'sk-bf-bogus', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1249,7 +1249,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
+    const result = await saveOnboardingApiKey('NEUROSHLYUZ_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1293,7 +1293,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
+    const result = await saveOnboardingApiKey('NEUROSHLYUZ_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 
@@ -1331,7 +1331,7 @@ describe('saveOnboardingApiKey (Bifrost validation)', () => {
       throw new Error(`unexpected api path: ${path}`)
     })
 
-    const result = await saveOnboardingApiKey('BIFROST_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
+    const result = await saveOnboardingApiKey('NEUROSHLYUZ_API_KEY', 'sk-bf-real', 'Нейрошлюз', {
       requestGateway: bifrostReadyGateway()
     })
 

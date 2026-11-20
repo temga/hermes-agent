@@ -2,12 +2,12 @@
 
 All five Bifrost plugins (LLM, image_gen, web, transcription, TTS) need the
 same virtual key (sk-bf-*).  Historically each plugin hard-coded
-``os.environ.get("BIFROST_API_KEY")``.  But when the user added Bifrost as a
+``os.environ.get("NEUROSHLYUZ_API_KEY")``.  But when the user added Bifrost as a
 custom provider through the Desktop UI or ``hermes config set``, the key is
 stored under a generated name like ``HERMES_CUSTOM_ROVE_API_KEY`` and
 referenced from ``config.yaml`` via ``providers.<name>.key_env``.  The
 plugins never saw it and the SETUP.md agent ended up writing a second copy
-under ``BIFROST_API_KEY`` — two names, one value.
+under ``NEUROSHLYUZ_API_KEY`` — two names, one value.
 
 This module is the single source of truth.  Every lookup goes through
 ``hermes_cli.config.get_env_value`` (profile secret scope, then the profile's
@@ -15,7 +15,7 @@ This module is the single source of truth.  Every lookup goes through
 scope, not in ``os.environ``, so a bare ``os.environ`` read reported "key not
 set" and web search silently fell back to the keyless tier.  Resolution order:
 
-1.  ``BIFROST_API_KEY`` in the environment (explicit, still works).
+1.  ``NEUROSHLYUZ_API_KEY`` in the environment (explicit, still works).
 2.  ``providers.<name>.key_env`` from ``config.yaml`` — scan every provider
     entry whose ``base_url`` points at the Bifrost gateway
     (``router.rove-ai.ru``) and read the env var named in ``key_env``.
@@ -41,8 +41,13 @@ from typing import Optional
 _BIFROST_HOST = "router.rove-ai.ru"
 
 # The canonical env-var name.  Still the first thing we check so existing
-# setups that write BIFROST_API_KEY keep working unchanged.
-_CANONICAL_ENV = "BIFROST_API_KEY"
+# setups that write NEUROSHLYUZ_API_KEY keep working unchanged.
+_CANONICAL_ENV = "NEUROSHLYUZ_API_KEY"
+
+# Names written by builds before the Neuroshlyuz rename; still honoured (and migrated by
+# hermes_cli.bifrost_edition.migrate_legacy_env on update).
+_LEGACY_ENV = "BIFROST_API_KEY"
+_LEGACY_BASE_URL_ENV = "BIFROST_BASE_URL"
 
 # Default gateway URL (with /v1 suffix for OpenAI-compatible endpoints).
 _DEFAULT_BASE_URL_V1 = "https://router.rove-ai.ru/v1"
@@ -86,12 +91,12 @@ def resolve_bifrost_key() -> str:
     """Return the Bifrost virtual key, or '' if not found.
 
     Resolution order:
-    1. ``BIFROST_API_KEY`` env var (canonical).
+    1. ``NEUROSHLYUZ_API_KEY`` env var (canonical).
     2. ``providers.*.key_env`` pointing at a Bifrost-URL entry.
     3. Any ``HERMES_CUSTOM_*_API_KEY`` env var whose value starts with ``sk-bf-``.
     """
     # 1 — canonical env var
-    key = _env(_CANONICAL_ENV)
+    key = _env(_CANONICAL_ENV) or _env(_LEGACY_ENV)
     if key:
         return key
 
@@ -130,12 +135,12 @@ def resolve_bifrost_base_url() -> str:
     """Return the Bifrost base URL (with ``/v1``), or the default.
 
     Resolution order:
-    1. ``BIFROST_BASE_URL`` env var.
+    1. ``NEUROSHLYUZ_BASE_URL`` env var.
     2. ``providers.*.base_url`` for a Bifrost entry in config.yaml.
     3. Default ``https://router.rove-ai.ru/v1``.
     """
     # 1 — explicit env var
-    env_url = _env("BIFROST_BASE_URL")
+    env_url = _env("NEUROSHLYUZ_BASE_URL") or _env(_LEGACY_BASE_URL_ENV)
     if env_url:
         url = env_url.rstrip("/")
         if not url.endswith("/v1"):

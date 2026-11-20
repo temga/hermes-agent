@@ -121,7 +121,7 @@ export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
 
 // --- Bifrost Gateway provider (featured row for the Bifrost edition build) ---
 // This is the model-provider that ships bundled in the Bifrost DMG. It uses an
-// API key (sk-bf-*), so the row opens the key form preselected to BIFROST_API_KEY.
+// API key (sk-bf-*), so the row opens the key form preselected to NEUROSHLYUZ_API_KEY.
 // One key powers LLM + image gen + web + STT + TTS — surfaced above all others.
 const BIFROST_ROW_CLASS =
   'group relative flex w-full items-center justify-between gap-4 rounded-[8px] bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/10'

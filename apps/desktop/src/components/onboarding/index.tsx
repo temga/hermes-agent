@@ -94,7 +94,7 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
     id: 'bifrost',
     name: 'Нейрошлюз',
-    envKey: 'BIFROST_API_KEY',
+    envKey: 'NEUROSHLYUZ_API_KEY',
     docsUrl: 'https://router.rove-ai.ru',
     placeholder: 'sk-bf-...'
   },
@@ -409,7 +409,7 @@ export function DesktopOnboardingOverlay({
   // Bifrost edition: suppress the credential-warning banner entirely. The
   // provider picker (Bifrost row first) is self-explanatory — a "no API key
   // configured" notice above it is noise, not signal.
-  const isBifrostKeyWarning = rawReason !== null && /bifrost|BIFROST_API_KEY/i.test(rawReason)
+  const isBifrostKeyWarning = rawReason !== null && /bifrost|NEUROSHLYUZ_API_KEY/i.test(rawReason)
 
   // When the free tier itself failed to set up, its own notice explains the
   // picker; the runtime check's technical reason ("No usable credentials
@@ -724,8 +724,8 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
         {/* Bifrost Gateway — bundled in the Bifrost edition DMG. Surface it
             above Nous Portal so users see the one-key option first. The row
-            opens the API-key form preselected to BIFROST_API_KEY (sk-bf-*). */}
-        <BifrostProviderRow onClick={() => openKeyForm('BIFROST_API_KEY')} />
+            opens the API-key form preselected to NEUROSHLYUZ_API_KEY (sk-bf-*). */}
+        <BifrostProviderRow onClick={() => openKeyForm('NEUROSHLYUZ_API_KEY')} />
         {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
         {/* The no-account path: everything runs on this machine. Shipped
             behind the --local launch flag. (Fireworks moved into the

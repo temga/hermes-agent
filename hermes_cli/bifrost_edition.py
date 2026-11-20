@@ -91,8 +91,37 @@ def configure(cfg: dict) -> dict:
     return cfg
 
 
+# Env names written before the Neuroshlyuz rename -> current names.
+_LEGACY_ENV_RENAMES = (
+    ("BIFROST_API_KEY", "NEUROSHLYUZ_API_KEY"),
+    ("BIFROST_BASE_URL", "NEUROSHLYUZ_BASE_URL"),
+    ("BIFROST_IMAGE_MODEL", "NEUROSHLYUZ_IMAGE_MODEL"),
+)
+
+
+def migrate_legacy_env() -> list[str]:
+    """Move pre-rename ``BIFROST_*`` entries of the current profile's ``.env`` to their new names.
+
+    A value already present under the new name wins; the old line is dropped either way.
+    Returns the renamed variable names."""
+    from hermes_cli.config import load_env, remove_env_value, save_env_value
+
+    env = load_env()
+    moved = []
+    for old, new in _LEGACY_ENV_RENAMES:
+        if old not in env:
+            continue
+        if not env.get(new) and env[old]:
+            save_env_value(new, env[old])
+        remove_env_value(old)
+        moved.append(old)
+    return moved
+
+
 def main() -> int:
     home = get_hermes_home()
+    for old in migrate_legacy_env():
+        _log(f"Renamed {old} in .env (the gateway is now Нейрошлюз)")
     for plugin in remove_legacy_copies(home):
         _log(f"Removed pre-bundle plugin copy (the build ships it now): {plugin}")
     if any((home / done).is_file() for done in (STAMP, _LEGACY_DESKTOP_STAMP)):
@@ -104,7 +133,7 @@ def main() -> int:
     stamp = home / STAMP
     stamp.parent.mkdir(parents=True, exist_ok=True)
     stamp.write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n", encoding="utf-8")
-    _log("Configured all service providers -> bifrost; one BIFROST_API_KEY (sk-bf-*) powers LLM + image gen + web + STT + TTS")
+    _log("Configured all service providers -> bifrost; one NEUROSHLYUZ_API_KEY (sk-bf-*) powers LLM + image gen + web + STT + TTS")
     return 0
 
 

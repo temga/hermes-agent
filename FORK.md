@@ -68,7 +68,7 @@ git rev-list --left-right --count upstream/main...HEAD
 | `plugins/transcription/bifrost` | распознавание речи (STT) |
 | `plugins/tts/bifrost` | синтез речи (TTS) |
 
-- Ключ: `BIFROST_API_KEY`, адрес шлюза: `BIFROST_BASE_URL` (в `.env`). Ключ берётся из профиля,
+- Ключ: `NEUROSHLYUZ_API_KEY`, адрес шлюза: `NEUROSHLYUZ_BASE_URL` (в `.env`). Ключ берётся из профиля,
   который обслуживает запрос, а не из окружения процесса.
 - `hermes_cli/bifrost_edition.py` один раз на профиль настраивает все сервисы на Bifrost и удаляет
   старые копии плагинов из `$HERMES_HOME/plugins/` (они перекрывали встроенные). Запускается

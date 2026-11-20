@@ -9,7 +9,7 @@ Bifrost парсит /v1/audio/speech по OpenAI-схеме и дропает �
 реинжектит его: espeech-tts → Russian, qwen3-tts → автоопределение по тексту.
 Заголовок ``x-tts-language`` переопределяет автоопределение.
 
-Ключ: ``BIFROST_API_KEY`` (единый ключ на все сервисы через Bifrost).
+Ключ: ``NEUROSHLYUZ_API_KEY`` (единый ключ на все сервисы через Bifrost).
 
 Config (config.yaml)::
 
@@ -98,7 +98,7 @@ class BifrostTTSProvider(TTSProvider):
             "tag": "espeech-tts (RU+ударения), qwen3-tts (8 голосов) — через Нейрошлюз",
             "env_vars": [
                 {
-                    "key": "BIFROST_API_KEY",
+                    "key": "NEUROSHLYUZ_API_KEY",
                     "prompt": "Bifrost API key (sk-bf-...)",
                     "url": "https://router.rove-ai.ru",
                 },

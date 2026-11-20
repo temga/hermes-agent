@@ -159,7 +159,7 @@ class BifrostWebSearchProvider(WebSearchProvider):
             "tag": "web_search, tg_search, crawl via NeuralDeep — through Нейрошлюз MCP",
             "env_vars": [
                 {
-                    "key": "BIFROST_API_KEY",
+                    "key": "NEUROSHLYUZ_API_KEY",
                     "prompt": "Bifrost virtual key (sk-bf-*)",
                     "url": "https://router.rove-ai.ru",
                 },

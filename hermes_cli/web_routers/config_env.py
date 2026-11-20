@@ -407,7 +407,8 @@ _CREDENTIAL_PROBES: dict[str, tuple[str, str]] = {
     "GEMINI_API_KEY": ("https://generativelanguage.googleapis.com/v1beta/models", "query"),
     # Bifrost gateway is OpenAI-compatible; /v1/models with Bearer auth is a
     # cheap read-only call that 401s on a bad virtual key (sk-bf-*).
-    "BIFROST_API_KEY": ("https://router.rove-ai.ru/v1/models", "bearer"),
+    "NEUROSHLYUZ_API_KEY": ("https://router.rove-ai.ru/v1/models", "bearer"),
+    "BIFROST_API_KEY": ("https://router.rove-ai.ru/v1/models", "bearer"),  # legacy name, same gateway
 }
 
 
@@ -1189,12 +1190,12 @@ async def validate_provider_credential(body: EnvVarUpdate, request: Request):
         return {"ok": True, "reachable": False, "message": ""}
 
     url, auth = probe
-    if key == "BIFROST_API_KEY":
+    if key in ("NEUROSHLYUZ_API_KEY", "BIFROST_API_KEY"):
         # Bifrost edition: probe the gateway the plugins will actually use, so a key issued by
-        # a LiteLLM proxy behind BIFROST_BASE_URL is checked there, not against the default host.
+        # a LiteLLM proxy behind NEUROSHLYUZ_BASE_URL is checked there, not against the default host.
         from hermes_cli.config import get_env_value
         # The Desktop backend multiplexes profiles: an unscoped read raises, so read in the profile's scope.
-        base = (await config_scoped_to_thread(body.profile, lambda: get_env_value("BIFROST_BASE_URL")) or "").strip().rstrip("/")
+        base = (await config_scoped_to_thread(body.profile, lambda: get_env_value("NEUROSHLYUZ_BASE_URL") or get_env_value("BIFROST_BASE_URL")) or "").strip().rstrip("/")
         if base:
             url = (base if base.endswith("/v1") else base + "/v1") + "/models"
     if key == "GEMINI_API_KEY":

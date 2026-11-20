@@ -162,7 +162,7 @@ _OAUTH_PROVIDER_CATALOG: tuple[dict[str, Any], ...] = (
      "docs_url": "https://docs.claude.com/en/docs/claude-code", "status_fn": _claude_code_only_status},
     # Bifrost Gateway: API-key provider (sk-bf-*). Surfaced on the Accounts tab as a
     # connected-provider card; clicking it jumps to the Keys tab (key-entry form),
-    # and disconnect clears BIFROST_API_KEY from .env via the env-var lifecycle.
+    # and disconnect clears NEUROSHLYUZ_API_KEY from .env via the env-var lifecycle.
     {"id": "bifrost", "name": "Нейрошлюз", "flow": "external", "cli_command": "",
      "docs_url": "https://router.rove-ai.ru", "status_fn": None},
 )

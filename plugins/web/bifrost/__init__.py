@@ -1,7 +1,7 @@
 """Bifrost web search backend — MCP client.
 
 Routes web_search, web_extract, and tg_search through the Bifrost
-gateway's MCP endpoint (``POST /mcp``). Uses the same ``BIFROST_API_KEY``
+gateway's MCP endpoint (``POST /mcp``). Uses the same ``NEUROSHLYUZ_API_KEY``
 (sk-bf-*) as the LLM provider.
 
 The gateway proxies NeuralDeep Search API (web, telegram, crawl) via
@@ -21,8 +21,8 @@ Config keys::
 
 Env vars::
 
-    BIFROST_API_KEY=sk-bf-...            # required
-    BIFROST_BASE_URL=https://router.rove-ai.ru  # optional gateway URL override
+    NEUROSHLYUZ_API_KEY=sk-bf-...            # required
+    NEUROSHLYUZ_BASE_URL=https://router.rove-ai.ru  # optional gateway URL override
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Bifrost image generation backend.
 
 Routes image generation through the Bifrost gateway's OpenAI-compatible
-``POST /v1/images/generations`` endpoint. Uses the same ``BIFROST_API_KEY``
+``POST /v1/images/generations`` endpoint. Uses the same ``NEUROSHLYUZ_API_KEY``
 (sk-bf-*) as the LLM provider — no separate credentials needed.
 
 Configuration (config.yaml)::
@@ -14,8 +14,8 @@ Configuration (config.yaml)::
 
 Environment variables::
 
-    BIFROST_API_KEY=sk-bf-...            # required
-    BIFROST_BASE_URL=https://router.rove-ai.ru/v1  # optional, for non-default gateway
+    NEUROSHLYUZ_API_KEY=sk-bf-...            # required
+    NEUROSHLYUZ_BASE_URL=https://router.rove-ai.ru/v1  # optional, for non-default gateway
 
 Output: base64-encoded images saved to ``$HERMES_HOME/cache/images/``.
 """
@@ -123,7 +123,7 @@ class BifrostImageGenProvider(ImageGenProvider):
             "name": "Нейрошлюз",
             "badge": "free",
             "env_vars": [
-                {"key": "BIFROST_API_KEY", "prompt": "Bifrost virtual key (sk-bf-*)",
+                {"key": "NEUROSHLYUZ_API_KEY", "prompt": "Bifrost virtual key (sk-bf-*)",
                  "url": "https://router.rove-ai.ru", "secret": True},
             ],
         }
@@ -133,7 +133,7 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     def _resolve_base_url(self) -> str:
         """Resolve gateway base URL from env or config."""
-        # BIFROST_BASE_URL may include /v1 or not — strip it for image endpoint
+        # NEUROSHLYUZ_BASE_URL may include /v1 or not — strip it for image endpoint
         url = resolve_bifrost_base_url()
         # Strip trailing /v1 (we add it in the request path)
         url = url.removesuffix("/v1")
@@ -143,7 +143,7 @@ class BifrostImageGenProvider(ImageGenProvider):
         if model:
             return model
         # Check provider-specific config: image_gen.bifrost.model
-        cfg_model = os.environ.get("BIFROST_IMAGE_MODEL", "")
+        cfg_model = os.environ.get("NEUROSHLYUZ_IMAGE_MODEL") or os.environ.get("BIFROST_IMAGE_MODEL", "")
         if cfg_model:
             return cfg_model
         return DEFAULT_MODEL
@@ -162,7 +162,7 @@ class BifrostImageGenProvider(ImageGenProvider):
         api_key = resolve_bifrost_key()
         if not api_key:
             return error_response(
-                error="Нейрошлюз key not found (set BIFROST_API_KEY)",
+                error="Нейрошлюз key not found (set NEUROSHLYUZ_API_KEY)",
                 error_type="auth_required",
                 provider=self.name,
                 model=model or DEFAULT_MODEL,
