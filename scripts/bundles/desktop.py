@@ -96,7 +96,10 @@ def _build_prepared(prepared, builder_args: list[str], variant: str | None) -> N
     if request.release_epoch is not None:
         env["HERMES_RELEASE_EPOCH"] = str(request.release_epoch)
     desktop = repo / "apps/desktop"
-    targets = {"win32": ["--win", "msix"], "darwin": ["--mac", "dmg", "zip"], "linux": ["--linux", "AppImage"]}[sys.platform]
+    # Bifrost edition: HERMES_WIN_INSTALLER=nsis selects the fork's NSIS
+    # installer (GitHub-release updates); MSIX stays the default.
+    win_target = "nsis" if os.environ.get("HERMES_WIN_INSTALLER") == "nsis" else "msix"
+    targets = {"win32": ["--win", win_target], "darwin": ["--mac", "dmg", "zip"], "linux": ["--linux", "AppImage"]}[sys.platform]
     package_args = ["--prepared", str(prepared.packager), "--native-deps", str(prepared.native),
                     *targets, f"-c.extraMetadata.version={request.version}"]
     run([node, "scripts/run-electron-builder.mjs", "--validate-only", *package_args, *builder_args],
@@ -132,7 +135,7 @@ def _build_prepared(prepared, builder_args: list[str], variant: str | None) -> N
              "--stamp", str(desktop / "build/install-stamp.json"), "--native-deps", str(prepared.native),
              "--out", str(desktop / "dist")], cwd=repo, env=env)
         version_args = []
-        if sys.platform == "win32" and request.channel_request is None and request.tag is not None:
+        if sys.platform == "win32" and win_target == "msix" and request.channel_request is None and request.tag is not None:
             script = "const m=require('./scripts/msix-shared.mjs');console.log(m.nativeQuad(process.argv[1], Number(process.env.HERMES_RELEASE_EPOCH)))"
             quad = capture([node, "-e", script, request.tag], repo, env)
             version_args = [f'-c.extraMetadata.shortVersion={quad}', f'-c.extraMetadata.shortVersionWindows={quad}']

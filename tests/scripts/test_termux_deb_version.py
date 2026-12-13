@@ -36,6 +36,8 @@ def test_apt_readers_accept_bom_and_keep_archive_bytes(tmp_path, bom):
     ("v126.8.31", "126.8.31-1", "stable"),
     ("v1.234.567", "1.234.567-1", "stable"),
     ("v0.20.6+canary.20260831T120000Z", "0.20.6~canary.20260831T120000Z-1", "canary"),
+    # Bifrost edition: fork release tags are stable and keep the base version.
+    ("v0.23.2-bifrost.9", "0.23.2-1", "stable"),
 ])
 def test_tag_mapping(tag, version, channel):
     assert deb_version_for_tag(tag) == version
@@ -59,6 +61,8 @@ def test_canary_shape_matches_the_stable_shape_on_every_component():
     "", "1.2.3", "v1.2", "v1.2.3.4", "v1.2.3-", "v1.2.3-canary", "v1.2.3-canary.abc",
     "v1.2.3-beta.1", "v1.2.x", "v-1.2.3", "v2026.9.15",
     "v1.2.3-canary.202608311", "v1.2.3-canary.12345678", "v1.2.3-canary.202608311200001",
+    # Bifrost edition: the fork suffix needs a positive release number.
+    "v1.2.3-bifrost", "v1.2.3-bifrost.0", "v1.2.3-bifrost.x", "v1.2.3-bifrost.1.2",
 ])
 def test_malformed_tags_rejected_by_both_mappings(tag):
     for mapping in (deb_version_for_tag, channel_for_tag):

@@ -24,7 +24,10 @@ import sys
 
 _TAG_RE = re.compile(
     r"^v(?P<major>0|[1-9]\d{0,2})\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
-    r"(?:\+canary\.(?P<ts>20\d{6}T\d{6}Z))?$"
+    r"(?:\+canary\.(?P<ts>20\d{6}T\d{6}Z))?"
+    # Bifrost edition: the fork's release tags (vX.Y.Z-bifrost.N) are stable
+    # releases; upstream tags are matched unchanged.
+    r"(?:-bifrost\.(?P<bifrost>[1-9]\d*))?$"
 )
 
 

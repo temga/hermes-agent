@@ -252,7 +252,9 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
     '': 'self',
     bootstrap: 'self',
     store: 'microsoft-store',
-    bundled: { win32: 'app-installer', darwin: 'electron-updater' }[platform] || 'external',
+    // Bifrost edition: the fork's NSIS installers update via electron-updater
+    // against the GitHub release feed; MSIX keeps the app-installer owner.
+    bundled: { win32: env.HERMES_WIN_INSTALLER === 'nsis' ? 'electron-updater' : 'app-installer', darwin: 'electron-updater' }[platform] || 'external',
     light: platform === 'darwin' ? 'electron-updater' : 'external'
   }[variant]
   if (!updateMechanism) throw new Error(`Unknown desktop variant: ${variant}`)

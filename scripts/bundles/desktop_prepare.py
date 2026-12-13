@@ -157,12 +157,18 @@ class BuildRequest:
                 # version as an attempt ref, never the checkout.
                 parsed = parse_attempt_ref(claim_tag)
                 if parsed is None or parsed[0] != version:
-                    raise ValueError("stable preparation requires its exact claim tag")
-                claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
-                if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
-                        git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
-                    raise ValueError("stable preparation requires its exact claim tag object")
-                metadata = git(source, "cat-file", "-p", claim_object)
+                    # Bifrost edition: fork release tags carry no upstream rc
+                    # claim; the annotated fork tag itself is the epoch source.
+                    if not re.fullmatch(r"v\d+\.\d+\.\d+-bifrost\.[1-9]\d*", tag):
+                        raise ValueError("stable preparation requires its exact claim tag")
+                    epoch_ref = f"refs/tags/{tag}"
+                else:
+                    claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
+                    if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
+                            git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
+                        raise ValueError("stable preparation requires its exact claim tag object")
+                    epoch_ref = f"refs/tags/{claim_tag}"
+                metadata = git(source, "cat-file", "-p", epoch_ref)
                 tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
                 if tagger is None:
                     raise ValueError("stable claim has no immutable tagger timestamp")
@@ -356,8 +362,13 @@ def prepare_in_worker(request: BuildRequest) -> Path:
         from apps.desktop.scripts.prepare_dmgbuild import prepare_dmgbuild
         dmg = prepare_dmgbuild(request.cache / "tools", request.cache / "python/build")
         dmg_args = ["--dmgbuild", str(dmg)]
+    win_args = []
+    if request.target.startswith("win32-") and os.environ.get("HERMES_WIN_INSTALLER") == "nsis":
+        # Bifrost edition: admit the fork's NSIS format into the prepared set.
+        win_args = ["--format", "nsis"]
     run([str(node), "apps/desktop/scripts/prepare-packaging-tools.mjs", "--source", str(request.source),
-         "--out", str(packager), "--cache", str(request.cache / "packager"), "--target", request.target, *dmg_args],
+         "--out", str(packager), "--cache", str(request.cache / "packager"), "--target", request.target, *dmg_args,
+         *win_args],
         cwd=request.source, env=env)
     run([str(node), "apps/desktop/scripts/probe-prepared-native.mjs", "--source", str(request.source),
          "--native-deps", str(native), "--packaging", str(packager / "prepared.json"),
