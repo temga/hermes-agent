@@ -96,7 +96,7 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     name: 'Нейрошлюз',
     envKey: 'NEUROSHLYUZ_API_KEY',
     docsUrl: 'https://router.rove-ai.ru',
-    placeholder: 'sk-bf-...'
+    placeholder: 'sk-...'
   },
   {
     id: 'fireworks',

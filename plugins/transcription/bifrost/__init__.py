@@ -60,7 +60,7 @@ class BifrostSTTProvider(TranscriptionProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost Gateway (Whisper/GigaAM)"
+        return "Нейрошлюз STT (Whisper/GigaAM)"
 
     def is_available(self) -> bool:
         return bool(resolve_bifrost_key())
@@ -79,7 +79,7 @@ class BifrostSTTProvider(TranscriptionProvider):
             "env_vars": [
                 {
                     "key": "NEUROSHLYUZ_API_KEY",
-                    "prompt": "Bifrost API key (sk-bf-*)",
+                    "prompt": "Нейрошлюз API key",
                     "url": "https://router.rove-ai.ru",
                 },
             ],

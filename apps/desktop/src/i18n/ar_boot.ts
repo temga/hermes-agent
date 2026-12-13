@@ -284,7 +284,7 @@ export const arBoot = {
     chooseLater: 'سأختار مزوّدا لاحقا',
     recommended: 'موصى به',
     connected: 'متصل',
-    bifrostPitch: 'البوابة القياسية لموظفي Rostelecom وWink: مفتاح sk-bf-* واحد',
+    bifrostPitch: 'البوابة القياسية لموظفي Rostelecom وWink: مفتاح واحد لجميع الخدمات',
     featuredPitch: 'اشتراك واحد، أكثر من 300 نموذج متقدم',
     fireworksPitch: 'نماذج مفتوحة سريعة مع استضافة Fireworks.',
     openRouterPitch: 'مفتاح واحد لمئات النماذج — خيار افتراضي جيد',

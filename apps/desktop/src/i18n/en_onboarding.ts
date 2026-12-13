@@ -14,7 +14,7 @@ export const enOnboarding: Translations['onboarding'] = {
   haveApiKey: 'I have an API key',
   chooseLater: "I'll choose a provider later",
   recommended: 'Recommended',
-  bifrostPitch: 'The standard gateway for Rostelecom and Wink employees: one sk-bf-* key',
+  bifrostPitch: 'The standard gateway for Rostelecom and Wink employees: one key for all services',
   connected: 'Connected',
   featuredPitch: 'One subscription, 300+ frontier models',
   fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',

@@ -441,7 +441,7 @@ class TestHasAnyProviderConfigured:
         if "bifrost" not in PROVIDER_REGISTRY:
             PROVIDER_REGISTRY["bifrost"] = ProviderConfig(
                 id="bifrost",
-                name="Bifrost Gateway",
+                name="Нейрошлюз",
                 auth_type="api_key",
                 inference_base_url="https://router.rove-ai.ru/v1",
                 api_key_env_vars=("NEUROSHLYUZ_API_KEY",),
