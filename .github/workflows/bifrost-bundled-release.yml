@@ -1,0 +1,297 @@
+name: Bifrost bundled release
+
+# Bifrost edition: the fork's desktop release pipeline. Builds the upstream
+# bundled desktop artifact (agent payload sealed inside the app, `payload:
+# bundled`) for macOS and Windows and publishes it to this fork's GitHub
+# release. Install-time network independence comes from the payload; updates
+# replace the whole app through the electron-updater feed on GitHub releases.
+#
+# Replaces the retired Tauri bootstrap pipeline (see FORK.md §6).
+#
+# Triggers:
+#   - push of a release tag  v<upstream>-bifrost.<N>  → build, smoke, publish;
+#   - workflow_dispatch     → release-candidate build from a ref/SHA; the
+#                             artifacts stay in the run and are NOT published.
+
+on:
+  push:
+    tags:
+      - 'v*-bifrost.*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit SHA or branch to build (not published; release-candidate check)'
+        required: true
+        default: 'bifrost-next'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bifrost-bundled-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Bifrost edition: the fork ships NSIS on Windows (GitHub-release updates)
+  # instead of upstream's MSIX/appinstaller path.
+  HERMES_WIN_INSTALLER: nsis
+
+jobs:
+  config:
+    name: resolve build target
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || inputs.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Resolve tag and admitted commit
+        id: resolve
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD^{commit})" >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: bundled macOS
+    needs: [config]
+    runs-on: [self-hosted, macOS]
+    environment: release-signing
+    timeout-minutes: 900
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.config.outputs.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Stage Apple signing material
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          cert="$RUNNER_TEMP/bifrost-signing.p12"
+          echo "$APPLE_CERTIFICATE" | base64 -d > "$cert"
+          key="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+          echo "$APPLE_API_KEY_B64" | base64 -d > "$key"
+          {
+            echo "CSC_LINK=$cert"
+            echo "CSC_KEY_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_API_KEY=$key"
+            echo "APPLE_API_KEY_ID=$APPLE_API_KEY_ID"
+            echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore desktop dependency inputs
+        id: inputs-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/desktop-inputs
+          key: bifrost-desktop-inputs-macos-${{ hashFiles('pm/lock.json', 'uv.lock', 'pnpm-lock.yaml', 'apps/desktop/package.json') }}
+
+      - name: Resolve build arguments
+        id: target
+        env:
+          TAG: ${{ needs.config.outputs.tag }}
+          SHA: ${{ needs.config.outputs.sha }}
+        run: |
+          {
+            echo 'args<<BIFROST_BUILD_ARGS'
+            if [ -n "$TAG" ]; then echo "--tag $TAG"; else echo "--commit $SHA"; fi
+            echo 'BIFROST_BUILD_ARGS'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the bundled desktop app
+        run: python3 scripts/bundles/desktop.py ${{ steps.target.outputs.args }} --variant bundled
+
+      - name: Save desktop dependency inputs
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/desktop-inputs
+          key: ${{ steps.inputs-cache.outputs.cache-key }}
+
+      - name: Upload artifacts for the smoke job
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundled-macos
+          path: apps/desktop/release/
+          retention-days: 7
+
+      - name: Publish to the fork's GitHub release
+        if: needs.config.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.config.outputs.tag }}
+        run: |
+          gh release create "$TAG" --title "Hermes Bifrost Edition — $TAG" \
+            --notes-file .github/release-notes/bifrost-bundled.md 2>/dev/null || true
+          shopt -s nullglob
+          for f in apps/desktop/release/*.dmg apps/desktop/release/*.zip \
+                   apps/desktop/release/*.blockmap apps/desktop/release/*.yml; do
+            [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber
+          done
+
+  windows:
+    name: bundled Windows
+    needs: [config]
+    runs-on: [self-hosted, Windows]
+    environment: release-signing
+    timeout-minutes: 900
+    steps:
+      - name: Exclude build paths from Defender scanning
+        shell: powershell
+        run: |
+          foreach ($p in @($env:GITHUB_WORKSPACE, $env:RUNNER_TEMP)) {
+            try { Add-MpPreference -ExclusionPath $p } catch { Write-Host "exclusion skipped for $p" }
+          }
+          try { Set-MpPreference -DisableRealtimeMonitoring $true } catch { Write-Host "Defender realtime monitoring unchanged" }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.config.outputs.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Stage Windows signing material
+        env:
+          WIN_CSC_LINK_B64: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if [ -n "$WIN_CSC_LINK_B64" ]; then
+            cert="$RUNNER_TEMP/bifrost-win-signing.pfx"
+            echo "$WIN_CSC_LINK_B64" | base64 -d > "$cert"
+            {
+              echo "WIN_CSC_LINK=$cert"
+              echo "WIN_CSC_KEY_PASSWORD=$WIN_CSC_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Windows signing: certificate staged."
+          else
+            echo "::warning::WIN_CSC_LINK is not set; the NSIS installer builds UNSIGNED (internal candidates only, never ship)."
+          fi
+
+      - name: Restore desktop dependency inputs
+        id: inputs-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/desktop-inputs
+          key: bifrost-desktop-inputs-windows-${{ hashFiles('pm/lock.json', 'uv.lock', 'pnpm-lock.yaml', 'apps/desktop/package.json') }}
+
+      - name: Resolve build arguments
+        id: target
+        env:
+          TAG: ${{ needs.config.outputs.tag }}
+          SHA: ${{ needs.config.outputs.sha }}
+        run: |
+          {
+            echo 'args<<BIFROST_BUILD_ARGS'
+            if [ -n "$TAG" ]; then echo "--tag $TAG"; else echo "--commit $SHA"; fi
+            echo 'BIFROST_BUILD_ARGS'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the bundled desktop app
+        shell: bash
+        run: python scripts/bundles/desktop.py ${{ steps.target.outputs.args }} --variant bundled
+
+      - name: Save desktop dependency inputs
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/desktop-inputs
+          key: ${{ steps.inputs-cache.outputs.cache-key }}
+
+      - name: Upload artifacts for the smoke job
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundled-windows
+          path: apps/desktop/release/
+          retention-days: 7
+
+      - name: Publish to the fork's GitHub release
+        if: needs.config.outputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.config.outputs.tag }}
+        run: |
+          gh release create "$TAG" --title "Hermes Bifrost Edition — $TAG" \
+            --notes-file .github/release-notes/bifrost-bundled.md 2>/dev/null || true
+          shopt -s nullglob
+          for f in apps/desktop/release/*.exe apps/desktop/release/*.blockmap apps/desktop/release/*.yml; do
+            [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber
+          done
+
+  smoke-macos:
+    name: smoke macOS (network-isolated)
+    needs: [config, macos]
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.config.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - name: Download the macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bundled-macos
+          path: ${{ runner.temp }}/bundled-macos
+      - name: Install and chat with the public hosts blocked
+        env:
+          TAG: ${{ needs.config.outputs.tag }}
+          SHA: ${{ needs.config.outputs.sha }}
+        run: |
+          smoke_args=(--artifact "$RUNNER_TEMP/bundled-macos"/Hermes*-*.dmg --arch arm64 \
+            --commit "$SHA" --work "$RUNNER_TEMP/smoke-work" --out "$RUNNER_TEMP/smoke-out")
+          if [ -n "$TAG" ]; then smoke_args+=(--tag "$TAG"); fi
+          bash scripts/bifrost/bundle-smoke-macos.sh "${smoke_args[@]}"
+
+  smoke-windows:
+    name: smoke Windows (network-isolated)
+    needs: [config, windows]
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.config.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Download the Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bundled-windows
+          path: ${{ runner.temp }}/bundled-windows
+      - name: Install and chat with the public hosts blocked
+        shell: powershell
+        env:
+          TAG: ${{ needs.config.outputs.tag }}
+          SHA: ${{ needs.config.outputs.sha }}
+        run: |
+          $smokeArgs = @('-Artifact', (Get-Item "$env:RUNNER_TEMP\bundled-windows\Hermes*-*-x64.exe").FullName,
+            '-Commit', $env:SHA, '-Work', "$env:RUNNER_TEMP\smoke-work", '-Out', "$env:RUNNER_TEMP\smoke-out")
+          if ($env:TAG) { $smokeArgs += @('-Tag', $env:TAG) }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bifrost\bundle-smoke-windows.ps1 @smokeArgs
