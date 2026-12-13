@@ -99,23 +99,61 @@ _LEGACY_ENV_RENAMES = (
 )
 
 
-def migrate_legacy_env() -> list[str]:
-    """Move pre-rename ``BIFROST_*`` entries of the current profile's ``.env`` to their new names.
+def _migrate_env_file(env_path: Path) -> list[str]:
+    """Rename pre-rename ``BIFROST_*`` entries in one ``.env`` file under its write lock.
 
-    A value already present under the new name wins; the old line is dropped either way.
-    Returns the renamed variable names."""
-    from hermes_cli.config import load_env, remove_env_value, save_env_value
+    Value presence is decided by the canonical dotenv tokenizer (``load_env_file``): a valued
+    entry under the new name wins; an empty placeholder (``KEY=``, ``KEY=""``) is replaced by
+    the moved value, and the old lines are dropped either way. Writes back atomically once
+    when something moved; returns the renamed variable names."""
+    from agent.secret_scope import invalidate_env_file_cache, load_env_file
+    from hermes_cli.config import (
+        _env_line_defines_key,
+        _env_write_lock,
+        _quote_env_value,
+        _read_env_lines,
+        _write_env_lines,
+    )
 
-    env = load_env()
-    moved = []
-    for old, new in _LEGACY_ENV_RENAMES:
-        if old not in env:
-            continue
-        if not env.get(new) and env[old]:
-            save_env_value(new, env[old])
-        remove_env_value(old)
-        moved.append(old)
+    if not env_path.exists():
+        return []
+    with _env_write_lock(env_path):
+        parsed = load_env_file(env_path)
+        moved = [old for old, _new in _LEGACY_ENV_RENAMES if old in parsed]
+        if not moved:
+            return []
+        lines = _read_env_lines(env_path)
+        for old, new in _LEGACY_ENV_RENAMES:
+            if old not in parsed:
+                continue
+            value = parsed[old]
+            lines = [line for line in lines if not _env_line_defines_key(line, old)]
+            if value and not parsed.get(new):
+                lines = [line for line in lines if not _env_line_defines_key(line, new)]
+                if lines and not lines[-1].endswith("\n"):
+                    lines[-1] += "\n"
+                lines.append(f"{new}={_quote_env_value(value)}\n")
+        _write_env_lines(env_path, lines, preserve_mode=True)
+        invalidate_env_file_cache(env_path)
     return moved
+
+
+def migrate_legacy_env() -> list[str]:
+    """Move pre-rename ``BIFROST_*`` entries of the current profile's ``.env`` to their new names."""
+    from hermes_cli.config import get_env_path
+
+    return _migrate_env_file(get_env_path())
+
+
+def migrate_legacy_env_all_profiles() -> list[str]:
+    """``hermes update`` hook: migrate every profile's ``.env``; returns ``<profile>: <var>`` lines."""
+    from hermes_cli.profiles import list_profiles
+
+    return [
+        f"{profile.name}: {var}"
+        for profile in list_profiles()
+        for var in _migrate_env_file(profile.path / ".env")
+    ]
 
 
 def main() -> int:
