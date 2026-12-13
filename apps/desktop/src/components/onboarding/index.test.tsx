@@ -160,7 +160,8 @@ describe('ApiKeyForm manual local-model fallback', () => {
           value: string,
           name: string,
           apiKey?: string,
-          modelName?: string
+          modelName?: string,
+          slug?: string
         ) => Promise<{ message?: string; needsModelInput?: boolean; ok: boolean }>
       >()
       .mockResolvedValueOnce({
@@ -191,13 +192,54 @@ describe('ApiKeyForm manual local-model fallback', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
 
     await waitFor(() => {
-      // apiKey is the (empty) local-key field, forwarded as-is for the local option.
+      // apiKey is the (empty) local-key field, forwarded as-is for the local option;
+      // slug is the option's id (the backend's provider slug for this row).
       expect(onSave).toHaveBeenLastCalledWith(
         'OPENAI_BASE_URL',
         'https://api.cohere.ai/compatibility/v1',
         'Local / custom endpoint',
         '',
-        'command-a-plus-05-2026'
+        'command-a-plus-05-2026',
+        'local'
+      )
+    })
+  })
+})
+
+describe('ApiKeyForm provider slug forwarding', () => {
+  it('forwards the Нейрошлюз option as the bifrost provider slug, not the env-key prefix', async () => {
+    // The option's id is the slug the backend's model flow resolves against. The
+    // Нейрошлюз row saves NEUROSHLYUZ_API_KEY but its provider is `bifrost`: a
+    // slug derived from the env-key prefix ("neuroshlyuz") matches no provider and
+    // the model step silently completes without assigning a model.
+    const onSave = vi
+      .fn<
+        (
+          envKey: string,
+          value: string,
+          name: string,
+          apiKey?: string,
+          modelName?: string,
+          slug?: string
+        ) => Promise<{ message?: string; needsModelInput?: boolean; ok: boolean }>
+      >()
+      .mockResolvedValue({ ok: true })
+
+    render(
+      <ApiKeyForm canGoBack={false} initialEnvKey="NEUROSHLYUZ_API_KEY" onBack={() => undefined} onSave={onSave} />
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('sk-...'), { target: { value: 'sk-test-key' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+
+    await waitFor(() => {
+      expect(onSave).toHaveBeenCalledWith(
+        'NEUROSHLYUZ_API_KEY',
+        'sk-test-key',
+        'Нейрошлюз',
+        undefined,
+        undefined,
+        'bifrost'
       )
     })
   })

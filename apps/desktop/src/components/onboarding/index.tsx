@@ -802,8 +802,8 @@ function KeyFormStep({
         canGoBack={hasOauth && !localEndpoint}
         initialEnvKey={localEndpoint ? 'OPENAI_BASE_URL' : initialEnvKey}
         onBack={() => setOnboardingMode('oauth')}
-        onSave={(envKey, value, name, apiKey, modelName) =>
-          saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
+        onSave={(envKey, value, name, apiKey, modelName, slug) =>
+          saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName, slug)
         }
         options={apiKeyOptions}
       />
@@ -856,7 +856,8 @@ export function ApiKeyForm({
     value: string,
     name: string,
     apiKey?: string,
-    modelName?: string
+    modelName?: string,
+    slug?: string
   ) => Promise<{ message?: string; needsModelInput?: boolean; ok: boolean }>
   options?: ApiKeyOption[]
   redactedValue?: (envKey: string) => null | string | undefined
@@ -934,7 +935,8 @@ export function ApiKeyForm({
       value,
       option.name,
       isLocal ? localKey : undefined,
-      isLocal && showModelInput ? modelName : undefined
+      isLocal && showModelInput ? modelName : undefined,
+      option.id
     )
 
     if (result.ok) {
