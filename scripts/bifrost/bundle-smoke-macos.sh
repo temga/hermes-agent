@@ -37,4 +37,5 @@ export NO_PROXY="127.0.0.1,localhost,::1" no_proxy="$NO_PROXY"
 
 smoke_args=(--artifact "$artifact" --arch "$arch" --commit "$commit" --work "$work" --out "$out")
 [[ -n $tag ]] && smoke_args+=(--tag "$tag")
-exec bash "$repo/tests/install/macos-bundle-smoke.sh" "${smoke_args[@]}"
+# Bifrost edition: do NOT exec — the EXIT trap must reap blackhole_proxy.py.
+bash "$repo/tests/install/macos-bundle-smoke.sh" "${smoke_args[@]}"

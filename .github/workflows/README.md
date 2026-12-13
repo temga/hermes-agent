@@ -597,6 +597,8 @@ gh workflow run windows-install-update-e2e.yml --ref <branch> -f strict_acceptan
 | `ci.yaml` | CI | PR, main, dispatch, call | stable, canary-e2e |
 | `deploy-site.yml` | Deploy Site | main (paths), release published, dispatch | skills-index (dispatch) |
 | `desktop-bundled-release.yml` | Desktop Bundled Release | dispatch, call | stable; canary/release.py (dispatch) |
+| `bifrost-bundled-release.yml` | Bifrost bundled release (fork) | push `v*-bifrost.*`, dispatch | self-hosted macOS/Windows → network-isolated smoke → GitHub release |
+| `bifrost-pm-bundle.yml` | Bifrost PM Bundle (fork; replaces upstream `pm-bundle.yml`, which was removed) | PR paths, dispatch | self-hosted payload staging + relocation smoke |
 | `desktop-bundle-smoke.yml` | Desktop bundle smoke | dispatch, call | desktop-bundled-release |
 | `docker.yml` | Docker Build, Test, and Publish | PR, main, call | stable |
 | `docs-search-monitor.yml` | Docs Search Monitor | cron 6 h, workflow_run(Deploy Site), dispatch | none |

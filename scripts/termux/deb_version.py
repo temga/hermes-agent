@@ -7,6 +7,7 @@ tests/scripts/test_termux_deb_version.py (Task 4 of .hermes/plans/2026-08-31_ter
 Mapping:
     v1.2.3                              -> 1.2.3-1
     v1.2.3+canary.20260831T120000Z      -> 1.2.3~canary.20260831T120000Z-1
+    v1.2.3-bifrost.9 (Bifrost edition)  -> 1.2.3-1 (stable)
 
 The ``~`` ranks the canary below the corresponding stable in dpkg's version
 ordering.
@@ -24,10 +25,8 @@ import sys
 
 _TAG_RE = re.compile(
     r"^v(?P<major>0|[1-9]\d{0,2})\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)"
-    r"(?:\+canary\.(?P<ts>20\d{6}T\d{6}Z))?"
-    # Bifrost edition: the fork's release tags (vX.Y.Z-bifrost.N) are stable
-    # releases; upstream tags are matched unchanged.
-    r"(?:-bifrost\.(?P<bifrost>[1-9]\d*))?$"
+    # Bifrost edition: canary and fork-bifrost suffixes are mutually exclusive.
+    r"(?:\+canary\.(?P<ts>20\d{6}T\d{6}Z)|-bifrost\.(?P<bifrost>[1-9]\d*))?$"
 )
 
 
@@ -35,8 +34,8 @@ def _match_tag(tag: str) -> re.Match[str]:
     m = _TAG_RE.match(tag)
     if m is None:
         raise ValueError(
-            f"malformed release tag {tag!r}: expected v<MAJOR>.<MINOR>.<PATCH> "
-            "or v<MAJOR>.<MINOR>.<PATCH>+canary.<UTC timestamp>"
+            f"malformed release tag {tag!r}: expected v<MAJOR>.<MINOR>.<PATCH>, "
+            "v<MAJOR>.<MINOR>.<PATCH>+canary.<UTC timestamp> or v<MAJOR>.<MINOR>.<PATCH>-bifrost.<N>"
         )
     return m
 

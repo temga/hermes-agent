@@ -24,6 +24,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 
+import { bundledPayload, payloadPycacheEnv, payloadPythonPath } from './payload-backend'
 import { resolveInstallationLauncher } from './updater-process'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
@@ -33,6 +34,7 @@ const execFileAsync = promisify(execFile)
 const STAMP_FILE = path.join('plugins', '.bifrost-plugins-stamp')
 /** Stamp of desktops that configured the services themselves (before the Python step). */
 const LEGACY_STAMP_FILE = '.bifrost-plugins-installed'
+
 /** Where older builds copied the plugins; mirrors BIFROST_PLUGINS in hermes_cli/bifrost_edition.py. */
 const LEGACY_PLUGIN_COPIES = ['model-providers', 'image_gen', 'web', 'transcription', 'tts'].map(category =>
   path.join('plugins', category, 'bifrost')
@@ -56,10 +58,16 @@ export async function ensureBifrostPlugins(
     return true
   }
 
-  const installRoot = path.join(hermesHome, 'hermes-agent')
-  const launcher = resolveInstallationLauncher(installRoot, process.platform === 'win32', hermesHome)
+  // Bifrost edition: bundled desktops keep the agent tree in the sealed payload,
+  // not in <hermesHome>/hermes-agent — run the module on the payload python.
+  const payload = bundledPayload(process.resourcesPath)
+  const installRoot = payload ? payload.repoDir : path.join(hermesHome, 'hermes-agent')
 
-  if (!launcher) {
+  const command = payload
+    ? { file: payload.storePython, args: ['-B', '-m', 'hermes_cli.bifrost_edition'] }
+    : { file: resolveInstallationLauncher(installRoot, process.platform === 'win32', hermesHome), args: ['--run-module', 'hermes_cli.bifrost_edition'] }
+
+  if (!command.file) {
     log(`No hermes launcher for ${installRoot} — skipping`)
 
     return false
@@ -67,12 +75,19 @@ export async function ensureBifrostPlugins(
 
   try {
     const { stdout } = await execFileAsync(
-      launcher,
-      ['--run-module', 'hermes_cli.bifrost_edition'],
+      command.file,
+      command.args,
       hiddenWindowsChildOptions({
         cwd: installRoot,
         encoding: 'utf-8',
-        env: { ...process.env, HERMES_HOME: hermesHome },
+        env: payload
+          ? {
+              ...process.env,
+              ...payloadPycacheEnv(),
+              HERMES_HOME: hermesHome,
+              PYTHONPATH: payloadPythonPath(payload)
+            }
+          : { ...process.env, HERMES_HOME: hermesHome },
         timeout: 120_000
       })
     )

@@ -57,8 +57,8 @@ def test_jobs_only_read_declared_dependencies():
 
 
 _EDITION_RELEASE_TAGS = {
-    "desktop-setup-tauri-bifrost.yml": {"tags": ["v*-bifrost.*", "v*-bifrost-setup.*"]},
-    "desktop-setup-tauri-ru.yml": {"tags": ["v*-ru-setup.*"]},
+    # Bifrost edition: bundled desktop release (replaces the retired Tauri installers).
+    "bifrost-bundled-release.yml": {"tags": ["v*-bifrost.*"]},
 }
 
 

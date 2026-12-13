@@ -67,6 +67,46 @@ def test_stable_build_accepts_the_admitted_commit_before_the_final_tag_exists(tm
         )
 
 
+def test_fork_release_tag_uses_annotated_tagger_without_claim(tmp_path, monkeypatch):
+    # Bifrost edition: vX.Y.Z-bifrost.N is a stable release whose epoch comes
+    # from the annotated tag object, not the upstream rc-claim protocol.
+    from scripts.bundles.desktop_prepare import BuildRequest
+
+    source, commit = _project(tmp_path)
+    monkeypatch.delenv("RELEASE_CLAIM_TAG", raising=False)
+    monkeypatch.delenv("RELEASE_CLAIM_OBJECT", raising=False)
+    subprocess.run([
+        "git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+        "-c", "tag.gpgSign=false", "tag", "-a", "v1.2.4-bifrost.1", "-m", "fork release",
+    ], cwd=source, check=True, env={**os.environ, "GIT_COMMITTER_DATE": "2026-08-29T01:02:03Z"})
+
+    request = BuildRequest.create(
+        source, tag="v1.2.4-bifrost.1", commit=None, variant="bundled",
+        work=tmp_path / "fork-work", cache=tmp_path / "fork-cache", bundle_env={},
+    )
+    assert request.commit == commit
+    assert request.version == "1.2.4-bifrost.1"
+    assert request.release_epoch == 1787965323
+
+    monkeypatch.setenv("RELEASE_CLAIM_TAG", "rc.9-v9.9.9")
+    with pytest.raises(ValueError, match="conflicts with the fork release tag"):
+        BuildRequest.create(
+            source, tag="v1.2.4-bifrost.1", commit=None, variant="bundled",
+            work=tmp_path / "conflict-work", cache=tmp_path / "conflict-cache", bundle_env={},
+        )
+    monkeypatch.delenv("RELEASE_CLAIM_TAG")
+
+    subprocess.run([
+        "git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+        "-c", "tag.gpgSign=false", "tag", "v1.2.5-bifrost.2",
+    ], cwd=source, check=True)
+    with pytest.raises(ValueError, match="no immutable tagger timestamp"):
+        BuildRequest.create(
+            source, tag="v1.2.5-bifrost.2", commit=None, variant="bundled",
+            work=tmp_path / "light-work", cache=tmp_path / "light-cache", bundle_env={},
+        )
+
+
 def test_native_version_capture_uses_admitted_build_environment(tmp_path, monkeypatch):
     from scripts.bundles.desktop import capture
 

@@ -63,6 +63,7 @@ def test_canary_shape_matches_the_stable_shape_on_every_component():
     "v1.2.3-canary.202608311", "v1.2.3-canary.12345678", "v1.2.3-canary.202608311200001",
     # Bifrost edition: the fork suffix needs a positive release number.
     "v1.2.3-bifrost", "v1.2.3-bifrost.0", "v1.2.3-bifrost.x", "v1.2.3-bifrost.1.2",
+    "v1.2.3+canary.20260831T120000Z-bifrost.1",
 ])
 def test_malformed_tags_rejected_by_both_mappings(tag):
     for mapping in (deb_version_for_tag, channel_for_tag):

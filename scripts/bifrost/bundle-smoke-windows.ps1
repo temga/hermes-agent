@@ -23,14 +23,17 @@ if ([System.IO.Path]::GetFileName($Artifact) -notlike '*-x64.exe') { Fail "expec
 New-Item -ItemType Directory -Force $Work, $Out | Out-Null
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $assets = Join-Path $repo 'tests/install/e2e-assets'
+$proxy = $null
+$uninstaller = $null
 
 # Blackhole proxy: 403 for everything; loopback is untouched.
 $probe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
 $probe.Start()
 $proxyPort = ($probe.LocalEndpoint).Port
 $probe.Stop()
-$proxy = Start-Process -FilePath python -ArgumentList @(
-  (Join-Path $repo 'scripts/bifrost/blackhole_proxy.py'), $proxyPort) -PassThru -WindowStyle Hidden
+# Quote the script path explicitly: PS 5.1 joins ArgumentList items without quoting.
+$proxyArgs = '"{0}" {1}' -f (Join-Path $repo 'scripts/bifrost/blackhole_proxy.py'), $proxyPort
+$proxy = Start-Process -FilePath python -ArgumentList $proxyArgs -PassThru -WindowStyle Hidden
 
 try {
   $env:HTTPS_PROXY = "http://127.0.0.1:$proxyPort"
@@ -40,7 +43,6 @@ try {
   $env:no_proxy = $env:NO_PROXY
 
   # NSIS per-user silent install (electron-builder's default is per-user).
-  $installLog = Join-Path $Work 'nsis-install.log'
   $process = Start-Process -FilePath $Artifact -ArgumentList '/S' -Wait -PassThru
   if ($process.ExitCode -ne 0) { Fail "NSIS installer exited with $($process.ExitCode)" }
 
@@ -55,27 +57,26 @@ try {
   $appDir = $candidates[0].DirectoryName
   $payloadRoot = Join-Path $appDir 'resources\agent-payload'
   if (-not (Test-Path $payloadRoot)) { Fail "payload missing next to the installed exe: $payloadRoot" }
+  $uninstaller = Get-ChildItem -Path $appDir -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 
-  $home = Join-Path $Work 'home'
+  $hermesHome = Join-Path $Work 'home'
   $userData = Join-Path $Work 'user-data'
-  New-Item -ItemType Directory -Force $home, $userData | Out-Null
+  New-Item -ItemType Directory -Force $hermesHome, $userData | Out-Null
 
   $driverArgs = @(
     (Join-Path $assets 'desktop-smoke.ts'),
     '--exe', $exe, '--root', $payloadRoot, '--origin', 'bundled',
-    '--home', $home, '--user-data', $userData, '--out', $Out,
+    '--home', $hermesHome, '--user-data', $userData, '--out', $Out,
     '--phase', 'installed', '--expect-commit', $Commit
   )
   & node $driverArgs
   if ($LASTEXITCODE -ne 0) { Fail "chat smoke exited with $LASTEXITCODE" }
-
-  $uninstaller = Get-ChildItem -Path $appDir -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($uninstaller) {
-    $uninstallLog = Join-Path $Work 'nsis-uninstall.log'
-    Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -ErrorAction SilentlyContinue
-  }
 } finally {
   if ($proxy -and -not $proxy.HasExited) { Stop-Process -Id $proxy.Id -Force -ErrorAction SilentlyContinue }
+  # Always uninstall on the persistent self-hosted runner so the next run sees one exe.
+  if ($uninstaller) {
+    Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -ErrorAction SilentlyContinue
+  }
   $env:HTTPS_PROXY = $null; $env:HTTP_PROXY = $null; $env:ALL_PROXY = $null
   $env:NO_PROXY = $null; $env:no_proxy = $null
 }

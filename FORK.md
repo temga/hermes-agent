@@ -126,8 +126,13 @@ git rev-list --left-right --count upstream/main...HEAD
   хостами. Заметки для релиза: `.github/release-notes/bifrost-bundled.md`.
 - **Tauri-установщик упразднён** (ветка `feat/bifrost-bundled-desktop`): его workflow
   удалены, код `apps/bootstrap-installer/` остаётся в дереве (общий с upstream, upstream
-  его штампует). Source/CLI-установка через `scripts/install.sh|ps1` сохраняется.
-- Windows-таргет — NSIS вместо upstream'ного MSIX: автообновления работают через GitHub
+  его штампует). Upstream `pm-bundle.yml` заменён на `bifrost-pm-bundle.yml` (self-hosted
+  раннеры форка). Source/CLI-установка через `scripts/install.sh|ps1` сохраняется.
+- **Обновления и smoke.** Windows NSIS обновляется через `NsisUpdater` (не Squirrel),
+  macOS DMG — через `MacUpdater`; при GitHub-провайдере рантайм использует канал из
+  зашитого `app-update.yml` (`latest`). Публикация в GitHub release идёт **только после
+  зелёного network-isolated smoke обеих ОС**: сначала бинарники, feed-манифесты — последними.
+- **Windows-таргет — NSIS вместо upstream'ного MSIX:** автообновления работают через GitHub
   releases без Azure Trusted Signing и статического хоста `.appinstaller`. Включено
   env-переключателем `HERMES_WIN_INSTALLER=nsis` (помечено `Bifrost edition` в упаковке);
   без него поведение upstream (MSIX) неизменно. Переход на MSIX — отдельный тикет, когда
@@ -142,9 +147,9 @@ git rev-list --left-right --count upstream/main...HEAD
   в короткую форму 8.3.
 - После каждого push в `main` теги релизов upstream зеркалируются в форк, чтобы версия
   определялась правильно.
-- Наследие RU Edition (август 2026): `desktop-setup-tauri-ru.yml` (теги `v*-ru-setup.*`),
-  сабмодуль `apps/desktop/resources/ru-plugins`, `ru-plugins-bootstrap.ts`. Больше не
-  используется и удалено вместе с Tauri-пайплайном.
+- Наследие RU Edition (август 2026): workflow `desktop-setup-tauri-ru.yml` (теги `v*-ru-setup.*`)
+  удалён вместе с Tauri-пайплайном; сабмодуль `apps/desktop/resources/ru-plugins` и
+  `ru-plugins-bootstrap.ts` пока остаются в дереве.
 
 ### 7. Изменённые файлы ядра
 
@@ -159,9 +164,16 @@ git rev-list --left-right --count upstream/main...HEAD
   очистка старых копий плагинов;
 - `tools/skills_hub_search.py`, `tui_gateway/methods_config.py` — зеркало Skills Hub;
 - `apps/desktop/electron-builder.config.cjs` — github-feed для mac без R2; NSIS-таргет по
-  `HERMES_WIN_INSTALLER=nsis`;
+  `HERMES_WIN_INSTALLER=nsis`; отказ от NousResearch-фида для форковых тегов без
+  `GITHUB_REPOSITORY`;
+- `apps/desktop/electron/updater/nsis-client.ts`, `updater/electron-updater-client.ts`,
+  `updater/mac-client.ts`, `updater/mac.ts`, `electron/main.ts` — Windows NSIS через
+  `NsisUpdater`; канал фида не перекрывается при GitHub-провайдере;
+- `apps/desktop/electron/bifrost-plugins-bootstrap.ts` — на bundled-дереве модуль настройки
+  запускается на python из payload'а;
 - `apps/desktop/scripts/write-build-stamp.mjs` — `updateMechanism: electron-updater` для
   NSIS-bundled на win32;
+- `tests/install/e2e-assets/bundle-smoke-metadata.mjs` — форковые теги и NSIS updateMechanism;
 - `apps/desktop/scripts/run-electron-builder.mjs`, `apps/desktop/scripts/prepare-packaging-tools.mjs`
   — admitted-форматы допускают `nsis`;
 - `scripts/bundles/desktop.py`, `scripts/bundles/desktop_prepare.py` — выбор win-таргета по

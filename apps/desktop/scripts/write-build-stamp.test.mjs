@@ -125,6 +125,12 @@ test('buildStampPayload keeps schemaVersion + provenance in the staged shape', (
   assert.equal(payload.tag, null)
 })
 
+test('Bifrost edition: NSIS bundled Windows builds update via electron-updater', () => {
+  const env = { HERMES_DESKTOP_VARIANT: 'bundled', HERMES_WIN_INSTALLER: 'nsis' }
+  assert.equal(buildStampPayload(baseStamp, env, 'win32', { runtime }).updateMechanism, 'electron-updater')
+  assert.equal(buildStampPayload(baseStamp, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).updateMechanism, 'app-installer')
+})
+
 test('commit builds retain exact provenance without entering an update channel', () => {
   for (const platform of ['win32', 'darwin']) {
     const env = { HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: baseStamp.commit }

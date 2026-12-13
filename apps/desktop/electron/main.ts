@@ -659,9 +659,9 @@ import { ChannelStrategy } from './updater/channel-strategy'
 import { verifyPreparedChannelInstaller } from './updater/channel-windows-host'
 import { type CheckoutStrategy, createCheckoutStrategy } from './updater/checkout'
 import { readSourceUpdate, sourceChannelName, type SourceUpdate } from './updater/checkout-source'
+import { createElectronUpdaterStrategy } from './updater/electron-updater-client'
 import { ExternalStrategy } from './updater/external'
 import { readUpdatesFeedBaseFromConfig, resolveFeedBaseUrl } from './updater/feed-config'
-import { createChannelMacStrategy, createMacStrategy } from './updater/mac-client'
 import { UpdateOperation } from './updater/operation'
 import {
   type ConsumedRelaunch,
@@ -3497,18 +3497,12 @@ function createNativePackagedStrategy(
   target?: ChannelTarget
 ): UpdaterStrategy {
   if (mechanism === 'electron-updater') {
-    const deps: Parameters<typeof createMacStrategy>[0] = {
-      channel: resolveUpdaterChannelFromStamp(),
-      light: isLightVariant(),
-      feedBaseUrl: resolveDesktopFeedBaseUrl(),
-      appVersion: app.getVersion(),
-      log: rememberLog,
-      emitProgress: emitUpdateProgress,
-      beforeInstall: teardownBundledBackend,
-      onInstallFailure: restoreBundledBackend
-    }
-
-    return target ? createChannelMacStrategy(deps, target) : createMacStrategy(deps)
+    return createElectronUpdaterStrategy({
+      channel: resolveUpdaterChannelFromStamp(), light: isLightVariant(),
+      feedBaseUrl: resolveDesktopFeedBaseUrl(), appVersion: app.getVersion(),
+      log: rememberLog, emitProgress: emitUpdateProgress,
+      beforeInstall: teardownBundledBackend, onInstallFailure: restoreBundledBackend
+    }, target)
   }
 
   if (mechanism === 'app-installer') {

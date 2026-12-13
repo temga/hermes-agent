@@ -86,6 +86,21 @@ def validate_channel_request(value: dict) -> dict:
     return deepcopy(value)
 
 
+def _fork_tag_epoch(source: Path, tag: str, version: str) -> int:
+    """Bifrost edition: annotated fork tag epoch without an upstream rc claim."""
+    if not re.fullmatch(r"v\d+\.\d+\.\d+-bifrost\.[1-9]\d*", tag):
+        raise ValueError("stable preparation requires its exact claim tag")
+    claim_tag = os.environ.get("RELEASE_CLAIM_TAG", "")
+    parsed = parse_attempt_ref(claim_tag)
+    if claim_tag and (parsed is None or parsed[0] != version):
+        raise ValueError("RELEASE_CLAIM_TAG conflicts with the fork release tag")
+    metadata = git(source, "cat-file", "-p", f"refs/tags/{tag}")
+    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+    if tagger is None:
+        raise ValueError("fork release tag has no immutable tagger timestamp")
+    return int(tagger.group(1))
+
+
 @dataclass(frozen=True)
 class BuildRequest:
     source: Path
@@ -159,20 +174,17 @@ class BuildRequest:
                 if parsed is None or parsed[0] != version:
                     # Bifrost edition: fork release tags carry no upstream rc
                     # claim; the annotated fork tag itself is the epoch source.
-                    if not re.fullmatch(r"v\d+\.\d+\.\d+-bifrost\.[1-9]\d*", tag):
-                        raise ValueError("stable preparation requires its exact claim tag")
-                    epoch_ref = f"refs/tags/{tag}"
+                    release_epoch = _fork_tag_epoch(source, tag, version)
                 else:
                     claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
                     if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
                             git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
                         raise ValueError("stable preparation requires its exact claim tag object")
-                    epoch_ref = f"refs/tags/{claim_tag}"
-                metadata = git(source, "cat-file", "-p", epoch_ref)
-                tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
-                if tagger is None:
-                    raise ValueError("stable claim has no immutable tagger timestamp")
-                release_epoch = int(tagger.group(1))
+                    metadata = git(source, "cat-file", "-p", f"refs/tags/{claim_tag}")
+                    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+                    if tagger is None:
+                        raise ValueError("stable claim has no immutable tagger timestamp")
+                    release_epoch = int(tagger.group(1))
         require_source(source, commit)
         if channel_request is not None:
             if version != channel_request["sourceVersion"]:

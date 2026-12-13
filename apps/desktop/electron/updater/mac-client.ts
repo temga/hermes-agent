@@ -49,7 +49,14 @@ export function createMacStrategy(deps: MacClientDeps): MacStrategy {
   updater.autoDownload = false
   updater.autoInstallOnAppQuit = false
   updater.autoRunAppAfterInstall = true
-  updater.channel = channel
+
+  // Bifrost edition: with no explicit feed authority the baked app-update.yml
+  // owns the provider AND its channel ('latest' on GitHub). Overriding channel
+  // here would query stable-mac.yml and 404 on a GitHub release feed.
+  if (deps.feed || deps.feedBaseUrl) {
+    updater.channel = channel
+  }
+
   updater.allowPrerelease = deps.feed ? Boolean(deps.expectedVersion?.includes('-')) : legacy.allowPrerelease
   // Setting channel enables downgrades in electron-updater. This app never does.
   updater.allowDowngrade = false

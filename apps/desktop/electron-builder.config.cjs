@@ -63,6 +63,11 @@ if (!owner || !repo) {
   throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
 }
 const electronVersion = require('./package.json').devDependencies.electron
+// Bifrost edition: a fork release build without GITHUB_REPOSITORY must never
+// bake NousResearch/hermes-agent into app-update.yml as its update source.
+if (!process.env.GITHUB_REPOSITORY && /^v\d+\.\d+\.\d+-bifrost\.\d+$/.test(process.env.HERMES_PAYLOAD_TAG || '')) {
+  throw new Error('Bifrost edition: GITHUB_REPOSITORY is required for fork release tags')
+}
 if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
   throw new Error(`invalid electron version ${electronVersion} in package.json`)
 }

@@ -25,11 +25,17 @@ class _Blackhole(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class _Proxy(http.server.ThreadingHTTPServer):
+    # One idle TCP connect must never block the whole proxy for other clients.
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(f"usage: {argv[0]} <port>", file=sys.stderr)
         return 2
-    http.server.HTTPServer(("127.0.0.1", int(argv[1])), _Blackhole).serve_forever()
+    _Proxy(("127.0.0.1", int(argv[1])), _Blackhole).serve_forever()
     return 0
 
 

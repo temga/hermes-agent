@@ -30,6 +30,7 @@ import { createMacStrategy } from './mac-client'
 
 afterEach((): void => {
   vi.clearAllMocks()
+  client.channel = ''
   client.currentVersion = { version: '9.9.9' }
 })
 
@@ -59,7 +60,9 @@ describe('macOS client wiring', () => {
     expect(client.autoInstallOnAppQuit).toBe(false)
     expect(client.autoRunAppAfterInstall).toBe(true)
     expect(client.allowDowngrade).toBe(false)
-    expect(client.channel).toBe('stable')
+    // Bifrost edition: no explicit feed authority → leave channel unset so the
+    // baked app-update.yml channel ('latest') is used instead of stable-mac.yml.
+    expect(client.channel).toBe('')
     expect(client.allowPrerelease).toBe(false)
   })
 
