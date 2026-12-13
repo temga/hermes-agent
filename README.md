@@ -18,9 +18,9 @@
 
 > [!IMPORTANT]
 > **Это форк — Hermes Bifrost Edition** ([temga/hermes-agent](https://github.com/temga/hermes-agent)),
-> адаптированный для Wink и Ростелекома. Текущий релиз: **`v0.22.5-bifrost.8`** на базе upstream
-> **v0.22.5** ([NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) `main` до
-> `9bba78efa5`, 2026-10-31).
+> адаптированный для Wink и Ростелекома. Текущий релиз: **`v0.22.5-bifrost.8`**; готовится
+> **`v0.23.2-bifrost.9`** на базе upstream **v0.23.2** ([NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
+> `main` до `f7e2898a`, 2026-11-17).
 >
 > Основные отличия от оригинала:
 > - **Один ключ `sk-bf-*`** через Bifrost Gateway (`router.rove-ai.ru`) на LLM, генерацию
