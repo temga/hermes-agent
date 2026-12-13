@@ -90,7 +90,7 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost Gateway"
+        return "Нейрошлюз"
 
     def is_available(self) -> bool:
         return bool(resolve_bifrost_key())
@@ -110,7 +110,7 @@ class BifrostImageGenProvider(ImageGenProvider):
             "name": "Нейрошлюз",
             "badge": "free",
             "env_vars": [
-                {"key": "NEUROSHLYUZ_API_KEY", "prompt": "Bifrost virtual key (sk-bf-*)",
+                {"key": "NEUROSHLYUZ_API_KEY", "prompt": "Нейрошлюз API key",
                  "url": "https://router.rove-ai.ru", "secret": True},
             ],
         }

@@ -1,15 +1,10 @@
-"""Bifrost TTS — text-to-speech через Bifrost → tts-proxy → NeuralDeep API.
+"""Bifrost TTS — text-to-speech через Нейрошлюз (LiteLLM → NeuralDeep API).
 
-Маршрут: Hermes → Bifrost (https://router.rove-ai.ru, auth/логи/метрики)
-  → tts-proxy (8090, FastAPI, реинжектит language)
-  → NeuralDeep API
+Маршрут: Hermes → Нейрошлюз (https://router.rove-ai.ru/litellm/v1) → NeuralDeep API.
+Поле ``language`` передаётся в теле запроса ``/v1/audio/speech`` вместе с моделью
+(``espeech-tts`` или ``text-to-speech``) и голосом.
 
-Bifrost парсит /v1/audio/speech по OpenAI-схеме и дропает кастомное поле
-``language``, которое требует NeuralDeep. Локальный прокси (tts-proxy.service)
-реинжектит его: espeech-tts → Russian, qwen3-tts → автоопределение по тексту.
-Заголовок ``x-tts-language`` переопределяет автоопределение.
-
-Ключ: ``NEUROSHLYUZ_API_KEY`` (единый ключ на все сервисы через Bifrost).
+Ключ: ``NEUROSHLYUZ_API_KEY`` (единый ключ на все сервисы через Нейрошлюз).
 
 Config (config.yaml)::
 
@@ -97,11 +92,11 @@ class BifrostTTSProvider(TTSProvider):
         return {
             "name": "Нейрошлюз TTS",
             "badge": "paid",
-            "tag": "espeech-tts (RU+ударения), qwen3-tts (8 голосов) — через Нейрошлюз",
+            "tag": "espeech-tts (RU+ударения), text-to-speech / Qwen3 (8 голосов) — через Нейрошлюз",
             "env_vars": [
                 {
                     "key": "NEUROSHLYUZ_API_KEY",
-                    "prompt": "Bifrost API key (sk-bf-...)",
+                    "prompt": "Нейрошлюз API key",
                     "url": "https://router.rove-ai.ru",
                 },
             ],

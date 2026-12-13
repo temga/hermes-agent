@@ -150,7 +150,7 @@ class BifrostWebSearchProvider(WebSearchProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost Gateway (MCP)"
+        return "Нейрошлюз (MCP)"
 
     def get_setup_schema(self) -> dict:
         return {
@@ -160,7 +160,7 @@ class BifrostWebSearchProvider(WebSearchProvider):
             "env_vars": [
                 {
                     "key": "NEUROSHLYUZ_API_KEY",
-                    "prompt": "Bifrost virtual key (sk-bf-*)",
+                    "prompt": "Нейрошлюз API key",
                     "url": "https://router.rove-ai.ru",
                 },
             ],

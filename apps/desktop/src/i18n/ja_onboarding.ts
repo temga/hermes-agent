@@ -15,7 +15,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: '後でプロバイダーを選択します',
   recommended: '推奨',
   connected: '接続済み',
-  bifrostPitch: 'Rostelecom と Wink の社員向け標準ゲートウェイ：sk-bf-* キー 1 つ',
+  bifrostPitch: 'Rostelecom と Wink の社員向け標準ゲートウェイ：全サービス共通の 1 つのキー',
   featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル',
   fireworksPitch: '直接モデル API — Fireworks がホストする最先端モデル',
   routerAiPitch: 'ロシアの OpenAI 互換 API アグリゲーター — 300 以上のモデル、現地決済',
