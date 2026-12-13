@@ -858,6 +858,14 @@ def _sync_profiles_after_update() -> None:
         if removed:
             print(f"\n-> Нейрошлюз: removed pre-bundle plugin copies (bundled now): {', '.join(removed)}")
 
+    # Bifrost edition: the pre-rename BIFROST_* names still resolve, but move them to the new
+    # names in every profile's .env so users see (and copy) the current names.
+    with suppress(Exception):
+        from hermes_cli.bifrost_edition import migrate_legacy_env_all_profiles
+        moved_env = migrate_legacy_env_all_profiles()
+        if moved_env:
+            print(f"\n-> Нейрошлюз: renamed gateway env vars in .env: {', '.join(moved_env)}")
+
 
 def _refresh_cua_driver_after_update() -> None:
     """Reconcile an installed optional package, never a user-selected external binary."""
