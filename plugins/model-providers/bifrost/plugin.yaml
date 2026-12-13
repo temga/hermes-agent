@@ -1,16 +1,16 @@
 name: bifrost-provider
 kind: model-provider
 version: 1.0.0
-description: "Нейрошлюз — единый шлюз для LLM, image gen и search. Один ключ sk-bf-* даёт доступ ко всем провайдерам (neuraldeep, tropass, turbocloud, routerai) через Нейрошлюз."
+description: "Нейрошлюз — единый шлюз для LLM, image gen и search. Один ключ на все сервисы."
 author: temga
 requires_env:
   - name: NEUROSHLYUZ_API_KEY
-    description: "Нейрошлюз virtual key (sk-bf-*). Получить: личный кабинет Нейрошлюза"
-    prompt: "Нейрошлюз API key (sk-bf-*)"
+    description: "Нейрошлюз API key. Получить: личный кабинет Нейрошлюза"
+    prompt: "Нейрошлюз API key"
     url: "https://router.rove-ai.ru"
     password: true
   - name: NEUROSHLYUZ_BASE_URL
-    description: "Нейрошлюз endpoint URL (default: https://router.rove-ai.ru/v1)"
+    description: "Нейрошлюз endpoint URL (default: https://router.rove-ai.ru/litellm/v1)"
     prompt: "Нейрошлюз base URL"
     url: ""
     password: false

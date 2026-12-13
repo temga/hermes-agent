@@ -396,7 +396,7 @@ class TestHasAnyProviderConfigured:
             "model": {
                 "default": "neuraldeep/gpt-oss-120b",
                 "provider": "bifrost",
-                "base_url": "https://router.rove-ai.ru/v1",
+                "base_url": "https://router.rove-ai.ru/litellm/v1",
             },
         }))
         # Prevent provider-specific auth fallbacks (e.g. gh auth on the test
@@ -419,7 +419,7 @@ class TestHasAnyProviderConfigured:
             "model": {
                 "default": "neuraldeep/gpt-oss-120b",
                 "provider": "bifrost",
-                "base_url": "https://router.rove-ai.ru/v1",
+                "base_url": "https://router.rove-ai.ru/litellm/v1",
             },
         }))
         monkeypatch.setenv("NEUROSHLYUZ_API_KEY", "sk-bf-test")
@@ -443,7 +443,7 @@ class TestHasAnyProviderConfigured:
                 id="bifrost",
                 name="Bifrost Gateway",
                 auth_type="api_key",
-                inference_base_url="https://router.rove-ai.ru/v1",
+                inference_base_url="https://router.rove-ai.ru/litellm/v1",
                 api_key_env_vars=("NEUROSHLYUZ_API_KEY",),
                 base_url_env_var="",
             )

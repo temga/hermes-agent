@@ -1,6 +1,6 @@
 name: bifrost
 version: 1.0.0
-description: "Нейрошлюз image generation backend. Routes through Нейрошлюз /v1/images/generations. Same sk-bf-* key as LLM. Supports all image models available via gateway (GPT Image, Flux, Seedream, etc)."
+description: "Нейрошлюз image generation backend. Routes through Нейрошлюз /v1/images/generations. Same key as LLM. Supports the image models available via gateway (GPT Image, Seedream, etc)."
 author: temga
 kind: backend
 requires_env:

@@ -1,13 +1,13 @@
-"""Bifrost STT — speech-to-text through the Bifrost gateway.
+"""Bifrost STT — speech-to-text through the gateway.
 
 Routes audio transcription through the gateway's OpenAI-compatible
 ``POST /v1/audio/transcriptions`` endpoint. Uses the same
-``NEUROSHLYUZ_API_KEY`` (sk-bf-*) as the LLM provider.
+``NEUROSHLYUZ_API_KEY`` as the LLM provider.
 
-Available models (via NeuralDeep upstream):
-  - ``neuraldeep/whisper-1``              — standard OpenAI Whisper
+Available models (from the gateway catalog):
   - ``neuraldeep/whisper-podlodka-turbo`` — Whisper fork tuned for Russian
-  - ``neuraldeep/gigaam-v3``              — Sber GigaAM, Russian-specialised
+  - ``gigaam-v3``                         — Sber GigaAM, Russian-specialised
+  - ``speech-to-text``                    — gateway default alias
 
 Config (config.yaml)::
 
@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "neuraldeep/whisper-podlodka-turbo"
 
-# Models exposed by Bifrost's NeuralDeep upstream.
+# Models exposed by the gateway's audio catalog (live /v1/models listing).
 _MODELS: list[dict[str, Any]] = [
     {
         "id": "neuraldeep/whisper-podlodka-turbo",
@@ -39,12 +39,12 @@ _MODELS: list[dict[str, Any]] = [
         "languages": ["ru", "en"],
     },
     {
-        "id": "neuraldeep/whisper-1",
-        "display": "Whisper-1 (OpenAI standard)",
-        "languages": ["en", "ru", "ja", "de", "fr", "es"],
+        "id": "speech-to-text",
+        "display": "Speech-to-text (gateway default)",
+        "languages": ["ru", "en"],
     },
     {
-        "id": "neuraldeep/gigaam-v3",
+        "id": "gigaam-v3",
         "display": "GigaAM v3 (Sber, Russian)",
         "languages": ["ru"],
     },
@@ -75,7 +75,7 @@ class BifrostSTTProvider(TranscriptionProvider):
         return {
             "name": "Нейрошлюз STT",
             "badge": "paid",
-            "tag": "whisper-1, whisper-podlodka-turbo, gigaam-v3 через Нейрошлюз",
+            "tag": "whisper-podlodka-turbo, gigaam-v3, speech-to-text через Нейрошлюз",
             "env_vars": [
                 {
                     "key": "NEUROSHLYUZ_API_KEY",

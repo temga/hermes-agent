@@ -50,7 +50,7 @@ _LEGACY_ENV = "BIFROST_API_KEY"
 _LEGACY_BASE_URL_ENV = "BIFROST_BASE_URL"
 
 # Default gateway URL (with /v1 suffix for OpenAI-compatible endpoints).
-_DEFAULT_BASE_URL_V1 = "https://router.rove-ai.ru/v1"
+_DEFAULT_BASE_URL_V1 = "https://router.rove-ai.ru/litellm/v1"
 
 
 def _env(name: str) -> str:
@@ -137,7 +137,7 @@ def resolve_bifrost_base_url() -> str:
     Resolution order:
     1. ``NEUROSHLYUZ_BASE_URL`` env var.
     2. ``providers.*.base_url`` for a Bifrost entry in config.yaml.
-    3. Default ``https://router.rove-ai.ru/v1``.
+    3. Default ``https://router.rove-ai.ru/litellm/v1``.
     """
     # 1 — explicit env var
     env_url = _env("NEUROSHLYUZ_BASE_URL") or _env(_LEGACY_BASE_URL_ENV)
