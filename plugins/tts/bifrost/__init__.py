@@ -37,7 +37,7 @@ _DEFAULT_MODEL = "espeech-tts"
 _DEFAULT_VOICE = "alloy"
 _DEFAULT_LANGUAGE = "Russian"
 
-# NeuralDeep: 8 голосов (qwen3-tts — мультиязык, 10 языков).
+# 8 голосов (мультиязык) — используются с моделью text-to-speech (Qwen3-TTS).
 _VOICES: list[dict[str, Any]] = [
     {"id": "alloy",   "display": "Alloy — нейтральный",     "language": "multi"},
     {"id": "echo",    "display": "Echo — мужской",          "language": "multi"},
@@ -49,6 +49,8 @@ _VOICES: list[dict[str, Any]] = [
     {"id": "sage",    "display": "Sage — спокойный",        "language": "multi"},
 ]
 
+# Gateway catalog ids (live /v1/models listing): espeech-tts is the Russian F5 voice,
+# text-to-speech is the gateway alias for the qwen3-tts multilanguage voice (8 голосов выше).
 _MODELS: list[dict[str, Any]] = [
     {
         "id": "espeech-tts",
@@ -57,8 +59,8 @@ _MODELS: list[dict[str, Any]] = [
         "max_text_length": 5000,
     },
     {
-        "id": "qwen3-tts",
-        "display": "Qwen3-TTS — мультиязык, 8 голосов, эмоции (vLLM-Omni)",
+        "id": "text-to-speech",
+        "display": "Qwen3-TTS — мультиязык, 8 голосов, эмоции",
         "languages": ["ru", "en", "ja", "de", "fr", "es", "ko", "it", "pt", "ar"],
         "max_text_length": 5000,
     },
@@ -129,12 +131,11 @@ class BifrostTTSProvider(TTSProvider):
         voice_name = voice or _DEFAULT_VOICE
         language = extra.get("language") or _DEFAULT_LANGUAGE
 
-        # Bifrost требует provider/model формат
-        bifrost_model = f"neuraldeep/{model_name}" if "/" not in model_name else model_name
-
+        # The gateway catalog lists top-level aliases (espeech-tts, text-to-speech) as-is;
+        # prepending neuraldeep/ turned text-to-speech into a nonexistent model id.
         # Формируем request body (OpenAI-схема + language для прокси)
         body: dict[str, Any] = {
-            "model": bifrost_model,
+            "model": model_name,
             "input": text,
             "voice": voice_name,
             "language": language,

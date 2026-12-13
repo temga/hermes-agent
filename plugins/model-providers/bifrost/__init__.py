@@ -1,16 +1,15 @@
-"""Bifrost AI Gateway — model-provider profile.
+"""Нейрошлюз — model-provider profile.
 
-Routes all LLM requests through a single Bifrost gateway endpoint.
-One virtual key (sk-bf-*) gives access to all upstream providers
-(neuraldeep, tropass, turbocloud, routerai) with centralized rate
-limits, budgets, and logging.
+Routes all LLM requests through the Нейрошлюз gateway endpoint.
+One key gives access to the models available to it, with centralized
+rate limits, budgets, and logging.
 
 Environment variables:
-    NEUROSHLYUZ_API_KEY   — virtual key (sk-bf-*), required
-    NEUROSHLYUZ_BASE_URL  — gateway URL (default: https://router.rove-ai.ru/v1)
+    NEUROSHLYUZ_API_KEY   — gateway API key, required
+    NEUROSHLYUZ_BASE_URL  — gateway URL (default: https://router.rove-ai.ru/litellm/v1)
 
-The Bifrost API is fully OpenAI Chat-Completions compatible, so a
-basic ProviderProfile without hook overrides is sufficient.
+The gateway API is fully OpenAI Chat-Completions compatible; the only
+hook override resolves the base URL per request from the profile scope.
 """
 
 from __future__ import annotations
@@ -27,6 +26,7 @@ from ._keyresolver import (
     _LEGACY_ENV,
     _custom_key_names,
     _env,
+    resolve_bifrost_base_url,
 )
 
 
@@ -67,45 +67,33 @@ if not is_multiplex_active() and not os.environ.get(_CANONICAL_ENV):
 
 _DEFAULT_BASE_URL = _env_only_base_url()
 
-# Curated model list, in preference order — the full catalog is dynamic (24+
-# models across 4 upstream providers) and each sk-bf-* key reaches only part of
-# it. The silent default (onboarding, /api/model/recommended-default) is the
-# first entry the key's live /v1/models listing carries. "auto" leads: the
-# gateway picks the upstream model itself. A key without it gets Qwen, not
-# GLM: the gateway lists tropass/GLM-5.2 to keys it then answers 404 for, and
-# the listing cannot tell. Users can set any model id in config.yaml and it
-# will be passed through to the gateway.
+# Curated model list, in preference order — the full catalog is dynamic (the gateway
+# publishes 26 aliases across upstreams) and each key reaches only part of it. The silent
+# default (onboarding, /api/model/recommended-default) is the first entry the key's live
+# /v1/models listing carries, so every id here must exist in that listing. "auto" leads:
+# the gateway picks the upstream model itself. Users can set any model id in config.yaml
+# and it will be passed through to the gateway.
 _FALLBACK_MODELS = (
     "auto",
+    "Mid",
     "neuraldeep/qwen3.8-27b",
-    "turbocloud/GLM-5.2",
-    "tropass/GLM-5.2",
-    # neuraldeep — reasoning + noreason variants
-    "neuraldeep/gpt-oss-120b",
-    "neuraldeep/qwen3.6-35b-a3b",
+    "qwen3.8-flash-next-ru",
     "neuraldeep/qwen3.6-35b-a3b-noreason",
-    "neuraldeep/qwen3.8-27b-noreason",
-    "neuraldeep/kimi-k2.6",
-    "neuraldeep/gemma-4-31b",
-    "neuraldeep/gemma-4-31b-noreason",
-    "neuraldeep/frida",
-    # tropass
-    "tropass/Qwen3.5-397B-A17B-FP8",
+    "Small",
 )
 
 bifrost = ProviderProfile(
     name="bifrost",
     aliases=("bf", "gateway"),
-    env_vars=("NEUROSHLYUZ_API_KEY", "BIFROST_API_KEY"),
+    env_vars=("NEUROSHLYUZ_API_KEY", "BIFROST_API_KEY", "NEUROSHLYUZ_BASE_URL"),
     display_name="Нейрошлюз",
     description=(
         "Нейрошлюз — единый шлюз: LLM, image gen, search. "
-        "Один ключ sk-bf-* для всех провайдеров."
+        "Один ключ для всех сервисов."
     ),
     signup_url="https://router.rove-ai.ru",
-    # Resolved at import time; the profile dataclass stores a static string,
-    # so a changed NEUROSHLYUZ_BASE_URL takes effect next session. A regional gateway
-    # for this provider goes in NEUROSHLYUZ_BASE_URL or model.base_url.
+    # Default when NEUROSHLYUZ_BASE_URL is unset; runtime_base_url (patched below) resolves
+    # the effective URL per request from the serving profile's scope, not at import time.
     base_url=_DEFAULT_BASE_URL,
     fallback_models=_FALLBACK_MODELS,
     # Non-reasoning model for background/aux text tasks (compression, session
@@ -126,9 +114,21 @@ def _bifrost_default_vision_model() -> str | None:
     return "neuraldeep/qwen3.8-27b"
 
 
-# Patch the hook onto the profile instance. ProviderProfile.default_vision_model
-# is an overridable method; we set it per-instance so the auto-detect chain in
-# auxiliary_client._resolve_provider_vision_default() picks up our choice.
+def _bifrost_runtime_base_url(*, api_key: str, default: str, env_url: str) -> str:
+    """Resolve the gateway URL per request through the scope-aware keyresolver.
+
+    The generic registry path (provider_env_base_url) reads raw os.getenv, which neither
+    sees a served profile's .env under multiplex nor borrows the launch profile's scope;
+    resolve_bifrost_base_url() reads the active profile scope, normalizes /v1, and falls
+    back to the default gateway."""
+    return resolve_bifrost_base_url()
+
+
+# Patch the hooks onto the profile instance. ProviderProfile.default_vision_model and
+# runtime_base_url are overridable methods; we set them per-instance so the auto-detect
+# chain in auxiliary_client._resolve_provider_vision_default() and the credential
+# resolution in hermes_cli.auth.resolve_api_key_provider_credentials() pick them up.
 bifrost.default_vision_model = _bifrost_default_vision_model
+bifrost.runtime_base_url = _bifrost_runtime_base_url
 
 register_provider(bifrost)

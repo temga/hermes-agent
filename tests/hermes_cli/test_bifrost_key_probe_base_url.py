@@ -31,7 +31,7 @@ def _validate(monkeypatch, status=200):
 @pytest.mark.parametrize(
     "base, expected",
     [
-        (None, "https://router.rove-ai.ru/v1/models"),
+        (None, "https://router.rove-ai.ru/litellm/v1/models"),
         ("https://gw.example/litellm/v1", "https://gw.example/litellm/v1/models"),
         ("https://gw.example/litellm/", "https://gw.example/litellm/v1/models"),
     ],
