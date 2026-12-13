@@ -1261,7 +1261,12 @@ export async function saveOnboardingApiKey(
   // Cohere's OpenAI-compatible endpoint, which serves no OpenAI-shaped model
   // catalog). Mirrors the runtime's `discover_models: false` + explicit
   // `models:` config path. Ignored for plain API-key providers.
-  modelName?: string
+  modelName?: string,
+  // The saved option's id — the provider slug the backend actually knows (the
+  // Нейрошлюз row is the `bifrost` provider). Env-key prefix and label only
+  // guess at it, and a wrong guess makes the model step resolve against an
+  // unrelated provider and silently skip model assignment.
+  providerSlug?: string
 ) {
   ctx = captureContext(ctx)
   const generation = flowGeneration
@@ -1317,7 +1322,12 @@ export async function saveOnboardingApiKey(
     // env-key prefix stripped). Pass a couple of likely candidates;
     // fetchProviderDefaultModel falls back to the first authenticated
     // provider returned by /api/model/options if none match.
-    const slugCandidates = [envKey.replace(/_API_KEY$/, '').toLowerCase(), label.toLowerCase()]
+    const slugCandidates = [
+      ...(providerSlug ? [providerSlug.toLowerCase()] : []),
+      envKey.replace(/_API_KEY$/, '').toLowerCase(),
+      label.toLowerCase()
+    ]
+
     // ignoreRuntimeGate=true: never block onboarding on the runtime check. With
     // the gate off, onFail only reports a default model the backend refused to
     // save — the flow stopped there, so the key form must say why.
