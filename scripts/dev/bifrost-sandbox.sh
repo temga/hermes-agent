@@ -43,15 +43,23 @@ touch "$SB/home/.zshrc"
 
 case "${1:-}" in
     install)
-        dmg="${2:-$SB/dl/Hermes-Setup-Bifrost.dmg}"
+        # Bifrost edition: bundled desktop DMG (HermesBundled-<ver>-mac-*.dmg).
+        dmg="${2:-$(ls "$SB"/dl/Hermes*-*.dmg 2>/dev/null | head -1)}"
+        [ -n "$dmg" ] && [ -f "$dmg" ] || { echo "no bundled DMG found in $SB/dl" >&2; exit 1; }
         mnt="$(mktemp -d)"
         hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
-        rm -rf "$SB/app/Hermes Bifrost.app"
-        ditto "$mnt/Hermes Bifrost.app" "$SB/app/Hermes Bifrost.app"
+        shopt -s nullglob
+        apps=( "$mnt"/*.app )
+        [ "${#apps[@]}" -eq 1 ] || { echo "expected one .app in $dmg" >&2; exit 1; }
+        rm -rf "$SB/app"
+        mkdir -p "$SB/app"
+        ditto "${apps[0]}" "$SB/app/$(basename "${apps[0]}")"
         hdiutil detach "$mnt" >/dev/null
+        app="$SB/app/$(basename "${apps[0]}")"
+        exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
         launchctl setenv HERMES_HOME "$HERMES_HOME"
         launchctl setenv HERMES_DESKTOP_USER_DATA_DIR "$HERMES_DESKTOP_USER_DATA_DIR"
-        exec "$SB/app/Hermes Bifrost.app/Contents/MacOS/Hermes-Setup" </dev/null
+        exec "$app/Contents/MacOS/$exe" </dev/null
         ;;
     desktop)
         exe="$(ls "$HERMES_HOME"/hermes-agent/apps/desktop/release/mac*/Hermes.app/Contents/MacOS/Hermes 2>/dev/null | head -1)"

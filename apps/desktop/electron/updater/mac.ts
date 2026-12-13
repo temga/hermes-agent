@@ -10,6 +10,8 @@ export interface MacStrategyDeps {
   expectedVersion?: string
   verifyDownload?: (files: string[]) => Promise<void>
   appVersion: string
+  /** Platform label for status/error copy (default 'macOS'). */
+  platformLabel?: string
   /** Squirrel verifies the signed app before any backend is stopped. */
   prepareInstall: () => Promise<void>
   beforeInstall: () => Promise<void>
@@ -35,7 +37,7 @@ export class MacStrategy implements UpdaterStrategy {
     const result = await this.deps.updater.checkForUpdates()
 
     if (!result) {
-      throw new Error('The macOS updater is not active for this app.')
+      throw new Error(`The ${this.deps.platformLabel ?? 'macOS'} updater is not active for this app.`)
     }
 
     if (this.deps.expectedVersion && result.updateInfo.version !== this.deps.expectedVersion) {
@@ -82,7 +84,7 @@ export class MacStrategy implements UpdaterStrategy {
 
           const files = await this.deps.updater.downloadUpdate()
           await this.deps.verifyDownload?.(files)
-          this.deps.emitProgress({ stage: 'prepare', message: 'Verifying the signed macOS update.', percent: null })
+          this.deps.emitProgress({ stage: 'prepare', message: `Verifying the signed ${this.deps.platformLabel ?? 'macOS'} update.`, percent: null })
           await this.deps.prepareInstall()
           await stop()
           this.deps.emitProgress({

@@ -63,6 +63,11 @@ if (!owner || !repo) {
   throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
 }
 const electronVersion = require('./package.json').devDependencies.electron
+// Bifrost edition: a fork release build without GITHUB_REPOSITORY must never
+// bake NousResearch/hermes-agent into app-update.yml as its update source.
+if (!process.env.GITHUB_REPOSITORY && /^v\d+\.\d+\.\d+-bifrost\.\d+$/.test(process.env.HERMES_PAYLOAD_TAG || '')) {
+  throw new Error('Bifrost edition: GITHUB_REPOSITORY is required for fork release tags')
+}
 if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
   throw new Error(`invalid electron version ${electronVersion} in package.json`)
 }
@@ -160,7 +165,9 @@ module.exports = {
       ? [{ provider: 'generic', url: `${channelRequest.publicBase}/releases/channel-builds/${channelRequest.buildId}/darwin/`, channel: 'latest' }]
       : publicUrl && channel && macFeed
       ? [{ provider: 'generic', url: `${publicUrl}/${macFeed.directory}/`, channel: macFeed.channel }]
-      : null,
+      // Bifrost edition: without an R2 public URL the mac feed is the fork's
+      // GitHub release — the same fallback the top-level publish uses.
+      : channel ? [{ provider: 'github', owner, repo, channel }] : null,
     category: 'public.app-category.developer-tools',
     extendInfo: {
       CFBundleDisplayName: displayName,
@@ -236,7 +243,9 @@ module.exports = {
   win: {
     executableName: windowsExecutableName,
     legalTrademarks: displayName,
-    target: ['msix'],
+    // Bifrost edition: HERMES_WIN_INSTALLER=nsis packages the fork's NSIS
+    // installer (GitHub-release feed); upstream MSIX remains the default.
+    target: [process.env.HERMES_WIN_INSTALLER === 'nsis' ? 'nsis' : 'msix'],
     // The updaters' relaunch waiter is PowerShell run outside the package. The
     // sealed payload's snapshot omits scripts/, so it ships as a resource
     // (RELAUNCH_WAITER_SCRIPT in electron/updater/relaunch-waiter.ts).

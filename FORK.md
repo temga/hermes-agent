@@ -16,7 +16,7 @@ upstream-ным; форк добавляет «один ключ на всё» �
   `hermes_cli/bifrost_edition.py`, скриптов установки и CI (например `hermes_cli/`, `agent/`,
   `gateway/`, `apps/desktop/src/`), объясните, зачем нужна правка ядра и нет ли пути без неё.
   Каждую правку ядра помечайте комментарием `Bifrost edition`.
-- **Каждая задача — своя ветка** `feat/…` / `fix/…` / `docs/…`, вливается в `bifrost-next`.
+- **Каждая задача — своя ветка** `feat/…` / `fix/…` / `docs/…`, вливается в `neyroshlyuz-edition`.
   Напрямую в `main` / `main-bifrost` не разрабатываем.
 - **Без явного «да» не пушить** в `main`, в `bifrost-edition`, не ставить и не пушить теги и не
   запускать сборку установщиков вручную: у Bifrost Edition живые клиенты, push в `main` сразу
@@ -106,7 +106,9 @@ git rev-list --left-right --count upstream/main...HEAD
 ### 5. Обновления идут из форка
 
 - `updates.branch` (по умолчанию `main`) — ветка, с которой `hermes update` и все проверки
-  обновлений сравнивают установку. Форк выпускается из своей `main`.
+  обновлений сравнивают установку. Форк выпускается из своей `main`. Актуально для
+  source-установок (CLI-путь); bundled desktop-приложение обновляется заменой всего
+  приложения через собственный канал (см. §6), `hermes update` внутри него отключён.
 - `scripts/install.sh` / `scripts/install.ps1` по умолчанию клонируют `temga/hermes-agent`.
 - `--channel stable` на форке запрещён: стабильный канал разрешает релизы upstream и поставил бы
   версию без изменений Bifrost.
@@ -115,18 +117,41 @@ git rev-list --left-right --count upstream/main...HEAD
 
 ### 6. Установщики и CI
 
-- **Hermes Setup — Bifrost Edition**: лёгкий установщик на Tauri (`apps/bootstrap-installer`),
-  macOS DMG (universal, подписан Developer ID и нотаризован) и Windows EXE. Собирается
-  `.github/workflows/desktop-setup-tauri-bifrost.yml` на self-hosted раннерах по тегу
-  `v<upstream>-bifrost.<N>`. Описание для релиза: `.github/release-notes/bifrost-setup.md`.
-- Стадия установки `bifrost-plugins` (между `products` и `setup`) в обоих скриптах установки.
+- **Bundled desktop — основной канал дистрибуции.** Пайплайн
+  `.github/workflows/bifrost-bundled-release.yml` по тегу `v<upstream>-bifrost.<N>` собирает
+  desktop-приложение со встроенным рантаймом агента (payload в ресурсах приложения,
+  stamp `payload: bundled`): macOS DMG (подписан Developer ID и нотаризован) и Windows
+  NSIS-установщик. Установка не требует сети к GitHub/PyPI/npm — всё зашито в артефакт.
+  Публикация — в GitHub release форка; обновления приложения идут через electron-updater
+  feed того же релиза (`latest.yml`). Каждый релиз прогоняет network-isolated smoke
+  (`scripts/bifrost/bundle-smoke-*`): установка и чат с заблокированными публичными
+  хостами. Заметки для релиза: `.github/release-notes/bifrost-bundled.md`.
+- **Tauri-установщик упразднён** (ветка `feat/bifrost-bundled-desktop`): его workflow
+  удалены, код `apps/bootstrap-installer/` остаётся в дереве (общий с upstream, upstream
+  его штампует). Upstream `pm-bundle.yml` заменён на `bifrost-pm-bundle.yml` (self-hosted
+  раннеры форка). Source/CLI-установка через `scripts/install.sh|ps1` сохраняется.
+- **Обновления и smoke.** Windows NSIS обновляется через `NsisUpdater` (не Squirrel),
+  macOS DMG — через `MacUpdater`; при GitHub-провайдере рантайм использует канал из
+  зашитого `app-update.yml` (`latest`). Публикация в GitHub release идёт **только после
+  зелёного network-isolated smoke обеих ОС**: сначала бинарники, feed-манифесты — последними.
+- **Windows-таргет — NSIS вместо upstream'ного MSIX:** автообновления работают через GitHub
+  releases без Azure Trusted Signing и статического хоста `.appinstaller`. Включено
+  env-переключателем `HERMES_WIN_INSTALLER=nsis` (помечено `Bifrost edition` в упаковке);
+  без него поведение upstream (MSIX) неизменно. Переход на MSIX — отдельный тикет, когда
+  появится Azure Trusted Signing.
+- **Зеркала PM/pip осознанно не достраиваются** (`pip-mirror`, триггер
+  `bifrost-pm-mirror.yml` на default-ветке): bundled-канал их не использует, source-путь
+  покрыт `pm-mirror` + GitHub. Уже влитое зеркальное покрытие (uv, артефакты, gitverse
+  fallback для git clone) остаётся для source-установок.
+- Стадия установки `bifrost-plugins` (между `products` и `setup`) в обоих скриптах установки
+  остаётся для source-пути.
 - Windows: совместимость `install.ps1` с PowerShell 5.1, пути с не-ASCII символами сворачиваются
   в короткую форму 8.3.
 - После каждого push в `main` теги релизов upstream зеркалируются в форк, чтобы версия
   определялась правильно.
-- Наследие RU Edition (август 2026): `desktop-setup-tauri-ru.yml` (теги `v*-ru-setup.*`),
-  сабмодуль `apps/desktop/resources/ru-plugins`, `ru-plugins-bootstrap.ts`. Больше не
-  используется — его заменил Bifrost Edition.
+- Наследие RU Edition (август 2026): workflow `desktop-setup-tauri-ru.yml` (теги `v*-ru-setup.*`)
+  удалён вместе с Tauri-пайплайном; сабмодуль `apps/desktop/resources/ru-plugins` и
+  `ru-plugins-bootstrap.ts` пока остаются в дереве.
 
 ### 7. Изменённые файлы ядра
 
@@ -140,6 +165,22 @@ git rev-list --left-right --count upstream/main...HEAD
 - `hermes_cli/main.py`, `update_cmd_maint.py`, `source_check.py`, `banner.py` — ветка обновлений,
   очистка старых копий плагинов;
 - `tools/skills_hub_search.py`, `tui_gateway/methods_config.py` — зеркало Skills Hub;
+- `apps/desktop/electron-builder.config.cjs` — github-feed для mac без R2; NSIS-таргет по
+  `HERMES_WIN_INSTALLER=nsis`; отказ от NousResearch-фида для форковых тегов без
+  `GITHUB_REPOSITORY`;
+- `apps/desktop/electron/updater/nsis-client.ts`, `updater/electron-updater-client.ts`,
+  `updater/mac-client.ts`, `updater/mac.ts`, `electron/main.ts` — Windows NSIS через
+  `NsisUpdater`; канал фида не перекрывается при GitHub-провайдере;
+- `apps/desktop/electron/bifrost-plugins-bootstrap.ts` — на bundled-дереве модуль настройки
+  запускается на python из payload'а;
+- `apps/desktop/scripts/write-build-stamp.mjs` — `updateMechanism: electron-updater` для
+  NSIS-bundled на win32;
+- `tests/install/e2e-assets/bundle-smoke-metadata.mjs` — форковые теги и NSIS updateMechanism;
+- `apps/desktop/scripts/run-electron-builder.mjs`, `apps/desktop/scripts/prepare-packaging-tools.mjs`
+  — admitted-форматы допускают `nsis`;
+- `scripts/bundles/desktop.py`, `scripts/bundles/desktop_prepare.py` — выбор win-таргета по
+  env; форковые теги `vX.Y.Z-bifrost.N` как stable-релизы без upstream claim-протокола;
+- `scripts/termux/deb_version.py` — грамматика форковых тегов;
 - `scripts/install.sh`, `scripts/install.ps1`, `scripts/build/electron-runtime.mjs`;
 - `apps/desktop/src/components/onboarding/*`, `apps/desktop/src/store/onboarding*.ts`,
   `apps/desktop/src/app/settings/providers-settings.tsx`, `apps/desktop/electron/main.ts`;
@@ -154,20 +195,23 @@ git rev-list --left-right --count upstream/main...HEAD
 | Ветка | Назначение |
 |---|---|
 | `main` (локально `main-bifrost`) | релизная ветка форка; push в неё видят все клиенты как «доступно обновление» |
-| `bifrost-next` | невыпущенные изменения; вливается в `main` только при подготовке релиза |
-| `feat/…`, `fix/…` | отдельная ветка на каждую задачу, вливается в `bifrost-next` |
-| `sync/upstream-<дата>` | синхронизация с upstream; после проверки `bifrost-next` перематывается на неё |
+| `neyroshlyuz-edition` | **основная ветка разработки**: невыпущенные изменения, сюда вливаются `feat/…`/`fix/…`; должна быть в origin |
+| `feat/…`, `fix/…` | отдельная ветка на каждую задачу, вливается в `neyroshlyuz-edition` |
+| `sync/upstream-<дата>` | синхронизация с upstream; после проверки `neyroshlyuz-edition` перематывается на неё |
 | `bifrost-edition` | авто-зеркало `main` для старых установщиков, вручную не трогать |
+| `bifrost-next` | заморожена: историческая база веток до перехода на `neyroshlyuz-edition`; новых вливаний нет |
 
-Релиз: влить `bifrost-next` в `main`, поставить аннотированный тег `v<upstream>-bifrost.<N>`
+Релиз: влить `neyroshlyuz-edition` в `main`, поставить аннотированный тег `v<upstream>-bifrost.<N>`
 (N продолжает счёт при смене базы: `bifrost.6` на 0.21.5, `bifrost.7`–`bifrost.8` на 0.22.5) и
-отправить тег — это запускает сборку установщиков. После синхронизации отправить в форк теги
+отправить тег — это запускает `bifrost-bundled-release.yml`: сборка bundled-приложений,
+network-isolated smoke и публикация DMG/NSIS в GitHub release форка. До зелёного smoke
+на workflow_dispatch (RC-прогон) тег не пушим. После синхронизации отправить в форк теги
 релизов upstream (`v0.22.x`; теги `+canary.*` не отправлять).
 
 ## Синхронизация с upstream
 
-1. `git fetch upstream --tags`, создать `sync/upstream-<дата>` от `bifrost-next`.
+1. `git fetch upstream --tags`, создать `sync/upstream-<дата>` от `neyroshlyuz-edition`.
 2. `git merge upstream/main`, разрешить конфликты (см. «Изменённые файлы ядра»).
 3. Прогнать `python scripts/check` и `scripts/run_tests.sh`; часть тестов падает и на чистом
    upstream в этом окружении — сравнивать с базой upstream, прежде чем считать что-то регрессией.
-4. Перемотать `bifrost-next` на `sync/upstream-<дата>` (fast-forward) и обновить таблицу «Версия и база upstream» выше.
+4. Перемотать `neyroshlyuz-edition` на `sync/upstream-<дата>` (fast-forward) и обновить таблицу «Версия и база upstream» выше.

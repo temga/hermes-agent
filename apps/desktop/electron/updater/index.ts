@@ -3,6 +3,8 @@
 // Every install shape updates through a different owner:
 //   app-installer   out-of-store MSIX on win32 — the OS App Installer owns
 //                   the apply (the .appinstaller feed registered at install).
+//   electron-updater  bundled artifacts — MacUpdater on macOS (Squirrel.Mac)
+//                   and NsisUpdater on win32 NSIS (Bifrost edition).
 //   microsoft-store StoreContext checks and requests the package update.
 //   external        Steward-owned deployments with no in-app updater.
 //   windows-handoff git checkout on win32 — detached updater binary or the

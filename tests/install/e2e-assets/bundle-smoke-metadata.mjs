@@ -18,7 +18,8 @@ function admitChannelRequest(request, commit, tag) {
 
 export function bundleIdentity(commit, tag = '', channelRequest = null) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Expected exact full lowercase commit SHA')
-  if (tag && !/^v\d+\.\d+\.\d+(?:\+canary\.20\d{6}T\d{6}Z)?$/.test(tag)) throw new Error('Invalid release tag')
+  // Bifrost edition: mutually exclusive canary / fork-bifrost release suffixes.
+  if (tag && !/^v\d+\.\d+\.\d+(?:\+canary\.20\d{6}T\d{6}Z|-bifrost\.[1-9]\d*)?$/.test(tag)) throw new Error('Invalid release tag')
   if (channelRequest !== null) {
     const request = admitChannelRequest(channelRequest, commit, tag)
     return { appId: request.identity.appId, msixIdentity: request.identity.msixAppIdWithOrg,
@@ -43,7 +44,9 @@ export function verifyBundleStamp(stamp, { commit, tag = '', platform, channelRe
   if (!['darwin', 'win32'].includes(platform)) throw new Error('Unsupported native platform')
   const request = channelRequest === null ? null : admitChannelRequest(channelRequest, commit, tag)
   const expected = { commit, tag: request?.receiverCandidate ? request.releaseTag : tag || null, payload: 'bundled', distribution: 'desktop-app', dirty: false,
-    updateMechanism: tag || request ? { darwin: 'electron-updater', win32: 'app-installer' }[platform] : 'external' }
+    updateMechanism: tag || request
+      ? { darwin: 'electron-updater', win32: process.env.HERMES_WIN_INSTALLER === 'nsis' ? 'electron-updater' : 'app-installer' }[platform]
+      : 'external' }
   if (!tag && !request) Object.assign(expected, { source: 'commit-build', branch: null })
   for (const [key, value] of Object.entries(expected)) {
     if (stamp?.[key] !== value) throw new Error(`stamp.${key}: ${JSON.stringify(stamp?.[key])} != ${JSON.stringify(value)}`)

@@ -57,8 +57,11 @@ def test_jobs_only_read_declared_dependencies():
 
 
 _EDITION_RELEASE_TAGS = {
-    "desktop-setup-tauri-bifrost.yml": {"tags": ["v*-bifrost.*", "v*-bifrost-setup.*"]},
-    "desktop-setup-tauri-ru.yml": {"tags": ["v*-ru-setup.*"]},
+    # Bifrost edition: bundled desktop release (replaces the retired Tauri installers).
+    "bifrost-bundled-release.yml": {"tags": ["v*-bifrost.*"]},
+    # Bifrost edition: the gitverse fallback mirror tracks main/bifrost-next
+    # and every v* tag push by design (the fallback clone must hold it all).
+    "bifrost-gitverse-mirror.yml": {"branches": ["main", "bifrost-next"], "tags": ["v*"]},
 }
 
 

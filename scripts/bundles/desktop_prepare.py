@@ -86,6 +86,21 @@ def validate_channel_request(value: dict) -> dict:
     return deepcopy(value)
 
 
+def _fork_tag_epoch(source: Path, tag: str, version: str) -> int:
+    """Bifrost edition: annotated fork tag epoch without an upstream rc claim."""
+    if not re.fullmatch(r"v\d+\.\d+\.\d+-bifrost\.[1-9]\d*", tag):
+        raise ValueError("stable preparation requires its exact claim tag")
+    claim_tag = os.environ.get("RELEASE_CLAIM_TAG", "")
+    parsed = parse_attempt_ref(claim_tag)
+    if claim_tag and (parsed is None or parsed[0] != version):
+        raise ValueError("RELEASE_CLAIM_TAG conflicts with the fork release tag")
+    metadata = git(source, "cat-file", "-p", f"refs/tags/{tag}")
+    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+    if tagger is None:
+        raise ValueError("fork release tag has no immutable tagger timestamp")
+    return int(tagger.group(1))
+
+
 @dataclass(frozen=True)
 class BuildRequest:
     source: Path
@@ -157,16 +172,19 @@ class BuildRequest:
                 # version as an attempt ref, never the checkout.
                 parsed = parse_attempt_ref(claim_tag)
                 if parsed is None or parsed[0] != version:
-                    raise ValueError("stable preparation requires its exact claim tag")
-                claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
-                if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
-                        git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
-                    raise ValueError("stable preparation requires its exact claim tag object")
-                metadata = git(source, "cat-file", "-p", claim_object)
-                tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
-                if tagger is None:
-                    raise ValueError("stable claim has no immutable tagger timestamp")
-                release_epoch = int(tagger.group(1))
+                    # Bifrost edition: fork release tags carry no upstream rc
+                    # claim; the annotated fork tag itself is the epoch source.
+                    release_epoch = _fork_tag_epoch(source, tag, version)
+                else:
+                    claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
+                    if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
+                            git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
+                        raise ValueError("stable preparation requires its exact claim tag object")
+                    metadata = git(source, "cat-file", "-p", f"refs/tags/{claim_tag}")
+                    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+                    if tagger is None:
+                        raise ValueError("stable claim has no immutable tagger timestamp")
+                    release_epoch = int(tagger.group(1))
         require_source(source, commit)
         if channel_request is not None:
             if version != channel_request["sourceVersion"]:
@@ -356,8 +374,13 @@ def prepare_in_worker(request: BuildRequest) -> Path:
         from apps.desktop.scripts.prepare_dmgbuild import prepare_dmgbuild
         dmg = prepare_dmgbuild(request.cache / "tools", request.cache / "python/build")
         dmg_args = ["--dmgbuild", str(dmg)]
+    win_args = []
+    if request.target.startswith("win32-") and os.environ.get("HERMES_WIN_INSTALLER") == "nsis":
+        # Bifrost edition: admit the fork's NSIS format into the prepared set.
+        win_args = ["--format", "nsis"]
     run([str(node), "apps/desktop/scripts/prepare-packaging-tools.mjs", "--source", str(request.source),
-         "--out", str(packager), "--cache", str(request.cache / "packager"), "--target", request.target, *dmg_args],
+         "--out", str(packager), "--cache", str(request.cache / "packager"), "--target", request.target, *dmg_args,
+         *win_args],
         cwd=request.source, env=env)
     run([str(node), "apps/desktop/scripts/probe-prepared-native.mjs", "--source", str(request.source),
          "--native-deps", str(native), "--packaging", str(packager / "prepared.json"),
