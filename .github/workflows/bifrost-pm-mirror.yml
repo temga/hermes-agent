@@ -7,7 +7,7 @@ name: Mirror pinned PM inputs to the fork release
 
 on:
   push:
-    branches: [main, bifrost-next]
+    branches: [main, neyroshlyuz-edition]
     paths:
       - 'pm/lock.json'
       - 'pm/termux_runtime_libs.json'

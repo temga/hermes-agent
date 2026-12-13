@@ -3,14 +3,14 @@ name: Mirror to GitVerse
 # Bifrost edition: installers clone from github.com/temga/hermes-agent and fall back to this copy
 # (scripts/install.sh, scripts/install.ps1: MIRROR_REPO_URL) when GitHub does not answer. It must hold
 # every commit an installer can pin and every release tag, so each push of main (and its alias
-# bifrost-edition), of bifrost-next, and each v* tag is pushed here. Never forced: a diverged mirror
+# bifrost-edition), of neyroshlyuz-edition, and each v* tag is pushed here. Never forced: a diverged mirror
 # fails the job instead of being overwritten. Needs the GITVERSE_TOKEN secret (write access to the repo).
 # Refs created by GITHUB_TOKEN push no events, so bifrost-edition, which bifrost-edition-mirror.yml
 # fast-forwards on GitHub, is pushed here from main's commit directly.
 
 on:
   push:
-    branches: [main, bifrost-next]
+    branches: [main, neyroshlyuz-edition]
     tags: ['v*']
   workflow_dispatch:
 

@@ -9,7 +9,7 @@
 # commits never reach the mirror and your branches are not touched. Never forces: a diverged mirror
 # fails the push instead of being overwritten.
 #
-#   scripts/bifrost/mirror_gitverse.sh            # main, bifrost-edition, bifrost-next, v* tags
+#   scripts/bifrost/mirror_gitverse.sh            # main, bifrost-edition, neyroshlyuz-edition, v* tags
 #   scripts/bifrost/mirror_gitverse.sh --dry-run
 #   scripts/bifrost/install_gitverse_mirror_agent.sh   # run it every 15 minutes (macOS launchd)
 #
@@ -42,7 +42,7 @@ fi
 git="git --git-dir=$CACHE"
 $git fetch --quiet --force "$SOURCE_URL" \
   '+refs/heads/main:refs/heads/main' \
-  '+refs/heads/bifrost-next:refs/heads/bifrost-next' \
+  '+refs/heads/neyroshlyuz-edition:refs/heads/neyroshlyuz-edition' \
   '+refs/tags/v*:refs/tags/v*'
 
 auth="$(printf '%s:%s' "$GITVERSE_USER" "$token" | base64 | tr -d '\n')"
@@ -51,5 +51,5 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="Authori
   $git push ${dry[@]+"${dry[@]}"} "$GITVERSE_URL" \
   refs/heads/main:refs/heads/main \
   refs/heads/main:refs/heads/bifrost-edition \
-  refs/heads/bifrost-next:refs/heads/bifrost-next \
+  refs/heads/neyroshlyuz-edition:refs/heads/neyroshlyuz-edition \
   'refs/tags/v*:refs/tags/v*'
