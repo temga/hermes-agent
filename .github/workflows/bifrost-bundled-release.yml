@@ -312,14 +312,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.config.outputs.tag }}
         run: |
-          gh release create "$TAG" --draft --title "Hermes Bifrost Edition — $TAG" \
-            --notes-file .github/release-notes/bifrost-bundled.md
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --draft --title "Hermes Bifrost Edition — $TAG" \
+              --notes-file .github/release-notes/bifrost-bundled.md
           shopt -s nullglob
           for f in ${{ runner.temp }}/verified/bundled-macos/*.dmg ${{ runner.temp }}/verified/bundled-macos/*.zip \
                    ${{ runner.temp }}/verified/bundled-windows/*.exe ${{ runner.temp }}/verified/*/*.blockmap; do
-            [ -f "$f" ] && gh release upload "$TAG" "$f"
+            if [ -f "$f" ]; then gh release upload "$TAG" "$f" --clobber; fi
           done
+          # Feed manifests go last: installed clients never see a feed whose files are absent.
           for f in ${{ runner.temp }}/verified/*/*.yml; do
-            [ -f "$f" ] && gh release upload "$TAG" "$f"
+            if [ -f "$f" ]; then gh release upload "$TAG" "$f" --clobber; fi
           done
           gh release edit "$TAG" --draft=false

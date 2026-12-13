@@ -51,7 +51,7 @@ case "${1:-}" in
         shopt -s nullglob
         apps=( "$mnt"/*.app )
         [ "${#apps[@]}" -eq 1 ] || { echo "expected one .app in $dmg" >&2; exit 1; }
-        rm -rf "$SB/app/"*.app
+        rm -rf "$SB/app"
         mkdir -p "$SB/app"
         ditto "${apps[0]}" "$SB/app/$(basename "${apps[0]}")"
         hdiutil detach "$mnt" >/dev/null

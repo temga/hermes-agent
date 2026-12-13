@@ -57,7 +57,12 @@ export function createMacStrategy(deps: MacClientDeps): MacStrategy {
     updater.channel = channel
   }
 
-  updater.allowPrerelease = deps.feed ? Boolean(deps.expectedVersion?.includes('-')) : legacy.allowPrerelease
+  // Bifrost edition: on the baked-GitHub path keep the constructor's
+  // allowPrerelease default (hasPrereleaseComponents of the fork's version);
+  // the legacy value only governs an explicit feed authority.
+  updater.allowPrerelease = deps.feed
+    ? Boolean(deps.expectedVersion?.includes('-'))
+    : deps.feedBaseUrl ? legacy.allowPrerelease : updater.allowPrerelease
   // Setting channel enables downgrades in electron-updater. This app never does.
   updater.allowDowngrade = false
   updater.on('error', error => deps.log(`macOS updater: ${error.message}`))

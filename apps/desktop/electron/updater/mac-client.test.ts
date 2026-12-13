@@ -63,7 +63,20 @@ describe('macOS client wiring', () => {
     // Bifrost edition: no explicit feed authority → leave channel unset so the
     // baked app-update.yml channel ('latest') is used instead of stable-mac.yml.
     expect(client.channel).toBe('')
+    // Bifrost edition: without an explicit feed the constructor's prerelease
+    // default (fork versions carry a prerelease component) stays in charge.
+    expect(client.allowPrerelease).toBe(true)
+  })
+
+  it('applies the legacy channel policy only on an explicit feed authority', (): void => {
+    createMacStrategy(deps('https://updates.example'))
+    expect(client.channel).toBe('stable')
     expect(client.allowPrerelease).toBe(false)
+    expect(client.setFeedURL).toHaveBeenCalledWith({
+      provider: 'generic',
+      url: 'https://updates.example/releases/darwin/stable/',
+      channel: 'stable'
+    })
   })
 
   it('pins a neutral immutable descriptor instead of interpolating the dynamic name', (): void => {
