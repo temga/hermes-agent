@@ -173,6 +173,11 @@ describe('settings helpers', () => {
       expect(providerGroup('GEMINI_API_KEY')).toBe('Gemini')
     })
 
+    it('groups Нейрошлюз env vars under Нейрошлюз', () => {
+      expect(providerGroup('NEUROSHLYUZ_API_KEY')).toBe('Нейрошлюз')
+      expect(providerGroup('NEUROSHLYUZ_BASE_URL')).toBe('Нейрошлюз')
+    })
+
     it('falls back to "Other" for un-grouped env vars', () => {
       expect(providerGroup('SOMETHING_RANDOM')).toBe('Other')
     })

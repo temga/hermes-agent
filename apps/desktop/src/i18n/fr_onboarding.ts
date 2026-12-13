@@ -16,7 +16,7 @@ export const frOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: 'Je choisirai un fournisseur plus tard',
   recommended: 'Recommandé',
   connected: 'Connecté',
-  bifrostPitch: 'La passerelle standard des employés de Rostelecom et Wink : une seule clé sk-bf-*',
+  bifrostPitch: 'La passerelle standard des employés de Rostelecom et Wink : une seule clé pour tous les services',
   featuredPitch: 'Un abonnement, 300+ modèles de pointe',
   fireworksPitch: 'API de modèles directe — modèles de pointe hébergés par Fireworks',
   localModelsTitle: 'Exécuter des modèles en local',

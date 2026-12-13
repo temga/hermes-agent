@@ -93,10 +93,10 @@ export interface ApiKeyOption {
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
     id: 'bifrost',
-    name: 'Bifrost Gateway',
-    envKey: 'BIFROST_API_KEY',
+    name: 'Нейрошлюз',
+    envKey: 'NEUROSHLYUZ_API_KEY',
     docsUrl: 'https://router.rove-ai.ru',
-    placeholder: 'sk-bf-...'
+    placeholder: 'sk-...'
   },
   {
     id: 'fireworks',
@@ -409,7 +409,7 @@ export function DesktopOnboardingOverlay({
   // Bifrost edition: suppress the credential-warning banner entirely. The
   // provider picker (Bifrost row first) is self-explanatory — a "no API key
   // configured" notice above it is noise, not signal.
-  const isBifrostKeyWarning = rawReason !== null && /bifrost|BIFROST_API_KEY/i.test(rawReason)
+  const isBifrostKeyWarning = rawReason !== null && /bifrost|NEUROSHLYUZ_API_KEY/i.test(rawReason)
 
   // When the free tier itself failed to set up, its own notice explains the
   // picker; the runtime check's technical reason ("No usable credentials
@@ -724,8 +724,8 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
         {/* Bifrost Gateway — bundled in the Bifrost edition DMG. Surface it
             above Nous Portal so users see the one-key option first. The row
-            opens the API-key form preselected to BIFROST_API_KEY (sk-bf-*). */}
-        <BifrostProviderRow onClick={() => openKeyForm('BIFROST_API_KEY')} />
+            opens the API-key form preselected to NEUROSHLYUZ_API_KEY (sk-bf-*). */}
+        <BifrostProviderRow onClick={() => openKeyForm('NEUROSHLYUZ_API_KEY')} />
         {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
         {/* The no-account path: everything runs on this machine. Shipped
             behind the --local launch flag. (Fireworks moved into the
@@ -802,8 +802,8 @@ function KeyFormStep({
         canGoBack={hasOauth && !localEndpoint}
         initialEnvKey={localEndpoint ? 'OPENAI_BASE_URL' : initialEnvKey}
         onBack={() => setOnboardingMode('oauth')}
-        onSave={(envKey, value, name, apiKey, modelName) =>
-          saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
+        onSave={(envKey, value, name, apiKey, modelName, slug) =>
+          saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName, slug)
         }
         options={apiKeyOptions}
       />
@@ -856,7 +856,8 @@ export function ApiKeyForm({
     value: string,
     name: string,
     apiKey?: string,
-    modelName?: string
+    modelName?: string,
+    slug?: string
   ) => Promise<{ message?: string; needsModelInput?: boolean; ok: boolean }>
   options?: ApiKeyOption[]
   redactedValue?: (envKey: string) => null | string | undefined
@@ -934,7 +935,8 @@ export function ApiKeyForm({
       value,
       option.name,
       isLocal ? localKey : undefined,
-      isLocal && showModelInput ? modelName : undefined
+      isLocal && showModelInput ? modelName : undefined,
+      option.id
     )
 
     if (result.ok) {

@@ -1,15 +1,10 @@
-"""Bifrost TTS — text-to-speech через Bifrost → tts-proxy → NeuralDeep API.
+"""Bifrost TTS — text-to-speech через Нейрошлюз (LiteLLM → NeuralDeep API).
 
-Маршрут: Hermes → Bifrost (https://router.rove-ai.ru, auth/логи/метрики)
-  → tts-proxy (8090, FastAPI, реинжектит language)
-  → NeuralDeep API
+Маршрут: Hermes → Нейрошлюз (https://router.rove-ai.ru/litellm/v1) → NeuralDeep API.
+Поле ``language`` передаётся в теле запроса ``/v1/audio/speech`` вместе с моделью
+(``espeech-tts`` или ``text-to-speech``) и голосом.
 
-Bifrost парсит /v1/audio/speech по OpenAI-схеме и дропает кастомное поле
-``language``, которое требует NeuralDeep. Локальный прокси (tts-proxy.service)
-реинжектит его: espeech-tts → Russian, qwen3-tts → автоопределение по тексту.
-Заголовок ``x-tts-language`` переопределяет автоопределение.
-
-Ключ: ``BIFROST_API_KEY`` (единый ключ на все сервисы через Bifrost).
+Ключ: ``NEUROSHLYUZ_API_KEY`` (единый ключ на все сервисы через Нейрошлюз).
 
 Config (config.yaml)::
 
@@ -37,7 +32,7 @@ _DEFAULT_MODEL = "espeech-tts"
 _DEFAULT_VOICE = "alloy"
 _DEFAULT_LANGUAGE = "Russian"
 
-# NeuralDeep: 8 голосов (qwen3-tts — мультиязык, 10 языков).
+# 8 голосов (мультиязык) — используются с моделью text-to-speech (Qwen3-TTS).
 _VOICES: list[dict[str, Any]] = [
     {"id": "alloy",   "display": "Alloy — нейтральный",     "language": "multi"},
     {"id": "echo",    "display": "Echo — мужской",          "language": "multi"},
@@ -49,6 +44,8 @@ _VOICES: list[dict[str, Any]] = [
     {"id": "sage",    "display": "Sage — спокойный",        "language": "multi"},
 ]
 
+# Gateway catalog ids (live /v1/models listing): espeech-tts is the Russian F5 voice,
+# text-to-speech is the gateway alias for the qwen3-tts multilanguage voice (8 голосов выше).
 _MODELS: list[dict[str, Any]] = [
     {
         "id": "espeech-tts",
@@ -57,8 +54,8 @@ _MODELS: list[dict[str, Any]] = [
         "max_text_length": 5000,
     },
     {
-        "id": "qwen3-tts",
-        "display": "Qwen3-TTS — мультиязык, 8 голосов, эмоции (vLLM-Omni)",
+        "id": "text-to-speech",
+        "display": "Qwen3-TTS — мультиязык, 8 голосов, эмоции",
         "languages": ["ru", "en", "ja", "de", "fr", "es", "ko", "it", "pt", "ar"],
         "max_text_length": 5000,
     },
@@ -74,7 +71,7 @@ class BifrostTTSProvider(TTSProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost TTS (ESpeech / Qwen3) via Bifrost gateway"
+        return "Нейрошлюз TTS (ESpeech / Qwen3)"
 
     def is_available(self) -> bool:
         return bool(resolve_bifrost_key())
@@ -93,13 +90,13 @@ class BifrostTTSProvider(TTSProvider):
 
     def get_setup_schema(self) -> dict[str, Any]:
         return {
-            "name": "Bifrost TTS",
+            "name": "Нейрошлюз TTS",
             "badge": "paid",
-            "tag": "espeech-tts (RU+ударения), qwen3-tts (8 голосов) — через Bifrost gateway",
+            "tag": "espeech-tts (RU+ударения), text-to-speech / Qwen3 (8 голосов) — через Нейрошлюз",
             "env_vars": [
                 {
-                    "key": "BIFROST_API_KEY",
-                    "prompt": "Bifrost API key (sk-bf-...)",
+                    "key": "NEUROSHLYUZ_API_KEY",
+                    "prompt": "Нейрошлюз API key",
                     "url": "https://router.rove-ai.ru",
                 },
             ],
@@ -129,12 +126,11 @@ class BifrostTTSProvider(TTSProvider):
         voice_name = voice or _DEFAULT_VOICE
         language = extra.get("language") or _DEFAULT_LANGUAGE
 
-        # Bifrost требует provider/model формат
-        bifrost_model = f"neuraldeep/{model_name}" if "/" not in model_name else model_name
-
+        # The gateway catalog lists top-level aliases (espeech-tts, text-to-speech) as-is;
+        # prepending neuraldeep/ turned text-to-speech into a nonexistent model id.
         # Формируем request body (OpenAI-схема + language для прокси)
         body: dict[str, Any] = {
-            "model": bifrost_model,
+            "model": model_name,
             "input": text,
             "voice": voice_name,
             "language": language,

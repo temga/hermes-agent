@@ -10,8 +10,8 @@ arguments:
 Вход: утверждённая спека (из `sdlc-spec`). Источники истины: корневой `AGENTS.md`,
 `website/docs/developer-guide/contributing.md` § Contribution rubric, `FORK.md`.
 
-1. **Ветка от `bifrost-next`**: `fix/<slug>` | `feat/<slug>` | `docs/<slug>`. Напрямую в
-   `main` / `main-bifrost` не работаем; `bifrost-edition` — авто-зеркало, не трогаем.
+1. **Ветка от `neyroshlyuz-edition`** (основная ветка разработки): `fix/<slug>` | `feat/<slug>` | `docs/<slug>`. Напрямую в
+   `main` / `main-bifrost` не работаем; `bifrost-edition` — авто-зеркало, не трогаем; `bifrost-next` заморожена.
 2. **Ядро — стоп-кран.** Если по ходу всплыла необходимость править ядро (всё вне
    `plugins/<category>/bifrost/`, `hermes_cli/bifrost_edition.py`, установщиков, CI) —
    остановись и спроси согласие. Каждую согласованную правку ядра помечай комментарием

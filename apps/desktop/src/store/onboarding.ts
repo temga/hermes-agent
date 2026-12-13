@@ -89,7 +89,7 @@ export interface DesktopOnboardingState {
   configured: boolean | null
   flow: OnboardingFlow
   mode: OnboardingMode
-  /** The provider row the user picked for the API-key form (e.g. BIFROST_API_KEY), or null for
+  /** The provider row the user picked for the API-key form (e.g. NEUROSHLYUZ_API_KEY), or null for
    *  the full catalog. Kept here beside `mode`, not in the Picker: the picker unmounts while a
    *  save runs the model-confirm step, and a remount must still show that one provider. */
   apiKeyEnv?: null | string
@@ -1261,7 +1261,12 @@ export async function saveOnboardingApiKey(
   // Cohere's OpenAI-compatible endpoint, which serves no OpenAI-shaped model
   // catalog). Mirrors the runtime's `discover_models: false` + explicit
   // `models:` config path. Ignored for plain API-key providers.
-  modelName?: string
+  modelName?: string,
+  // The saved option's id — the provider slug the backend actually knows (the
+  // Нейрошлюз row is the `bifrost` provider). Env-key prefix and label only
+  // guess at it, and a wrong guess makes the model step resolve against an
+  // unrelated provider and silently skip model assignment.
+  providerSlug?: string
 ) {
   ctx = captureContext(ctx)
   const generation = flowGeneration
@@ -1286,18 +1291,18 @@ export async function saveOnboardingApiKey(
   // provider probes, self-hosted endpoints). We now save the value as-is and
   // let the user proceed; an actually-bad key surfaces later at chat time.
   //
-  // Exception: BIFROST_API_KEY. The Bifrost gateway is our own infrastructure
+  // Exception: NEUROSHLYUZ_API_KEY. The Bifrost gateway is our own infrastructure
   // (router.rove-ai.ru), not behind corporate proxies or regional blocks, so a
   // 401/403 from its /v1/models probe definitively means a bad key. Validating
   // here catches mistyped keys at onboarding instead of letting the user
   // discover the failure at first chat. Network errors (reachable=false) still
   // don't block — same offline-tolerance contract as the local endpoint path.
-  if (envKey === 'BIFROST_API_KEY') {
+  if (envKey === 'NEUROSHLYUZ_API_KEY') {
     try {
       const probe = await validateProviderCredential(envKey, trimmed)
 
       if (!probe.ok && probe.reachable) {
-        return { ok: false, message: probe.message || 'That API key was rejected by Bifrost.' }
+        return { ok: false, message: probe.message || 'That API key was rejected by the gateway.' }
       }
     } catch {
       // Probe couldn't run at all — proceed to save (offline tolerance).
@@ -1317,7 +1322,12 @@ export async function saveOnboardingApiKey(
     // env-key prefix stripped). Pass a couple of likely candidates;
     // fetchProviderDefaultModel falls back to the first authenticated
     // provider returned by /api/model/options if none match.
-    const slugCandidates = [envKey.replace(/_API_KEY$/, '').toLowerCase(), label.toLowerCase()]
+    const slugCandidates = [
+      ...(providerSlug ? [providerSlug.toLowerCase()] : []),
+      envKey.replace(/_API_KEY$/, '').toLowerCase(),
+      label.toLowerCase()
+    ]
+
     // ignoreRuntimeGate=true: never block onboarding on the runtime check. With
     // the gate off, onFail only reports a default model the backend refused to
     // save — the flow stopped there, so the key form must say why.

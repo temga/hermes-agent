@@ -17,7 +17,7 @@ export const deOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: 'Ich wähle später einen Anbieter',
   recommended: 'Empfohlen',
   connected: 'Verbunden',
-  bifrostPitch: 'Das Standard-Gateway für Mitarbeitende von Rostelecom und Wink: ein sk-bf-*-Schlüssel',
+  bifrostPitch: 'Das Standard-Gateway für Mitarbeitende von Rostelecom und Wink: ein Schlüssel für alle Dienste',
   featuredPitch: 'Ein Abo, 300+ Frontier-Modelle',
   fireworksPitch: 'Direkte Model-API – Fireworks-gehostete Frontier-Modelle',
   localModelsTitle: 'Modelle lokal ausführen',

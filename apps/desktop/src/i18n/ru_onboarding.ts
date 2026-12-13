@@ -16,7 +16,7 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   recommended: 'Рекомендуется',
   defaultModelNotSaved: (provider: string, detail: string) =>
     `Ключ ${provider} сохранён, но Hermes не смог выбрать для него модель по умолчанию. ${detail}`.trim(),
-  bifrostPitch: 'Стандартный шлюз для сотрудников Ростелекома и Wink: один ключ sk-bf-*',
+  bifrostPitch: 'Стандартный шлюз для сотрудников Ростелекома и Wink: один ключ на все сервисы',
   connected: 'Подключено',
   featuredPitch: 'Одна подписка, 300+ передовых моделей',
   fireworksPitch: 'Прямой API моделей — передовые модели на хостинге Fireworks',

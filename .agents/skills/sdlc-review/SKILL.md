@@ -1,13 +1,13 @@
 ---
 name: sdlc-review
-description: Независимый пропуск готовой ветки по чек-листу рубрики и правил форка перед мержем в bifrost-next
+description: Независимый пропуск готовой ветки по чек-листу рубрики и правил форка перед мержем в neyroshlyuz-edition
 type: prompt
 whenToUse: Ветка готова и прогнала гейты — нужен чистый взгляд перед мержем
 arguments:
   - branch
 ---
 
-Вход: ветка `$branch`, цель — `bifrost-next`. Источники истины: корневой `AGENTS.md`,
+Вход: ветка `$branch`, цель — `neyroshlyuz-edition` (основная ветка разработки). Источники истины: корневой `AGENTS.md`,
 `website/docs/developer-guide/contributing.md` § Contribution rubric, `FORK.md`.
 
 1. **Делегируй read-only ревью `reviewer`-сабагенту** (кастомный агент проекта, у него вырезаны
@@ -20,7 +20,7 @@ arguments:
    задним числом: любое расширение сначала утверждает человек.
 4. **Вердикт:** approve | request changes. При request changes — findings с file:line,
    блокирующие отдельно от желаемых.
-5. **При approve** подготовь мерж: rebase ветки на свежую `bifrost-next`, итоговый diff
+5. **При approve** подготовь мерж: rebase ветки на свежую `neyroshlyuz-edition`, итоговый diff
    одним сообщением для человека. Мерж, пуш и теги — только по явному «да» (у push в `main`
    живые клиенты на другом конце).
 

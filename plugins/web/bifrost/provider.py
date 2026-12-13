@@ -60,6 +60,12 @@ class BifrostMCPClient:
             # Notification accepted — no body
             return {}
         resp.raise_for_status()
+        if "text/event-stream" in resp.headers.get("content-type", ""):
+            # LiteLLM answers every POST as one SSE event; Bifrost answers plain JSON.
+            for line in resp.text.splitlines():
+                if line.startswith("data:"):
+                    return json.loads(line[5:])
+            return {}
         return resp.json()
 
     def _ensure_initialized(self) -> None:
@@ -144,17 +150,17 @@ class BifrostWebSearchProvider(WebSearchProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost Gateway (MCP)"
+        return "Нейрошлюз (MCP)"
 
     def get_setup_schema(self) -> dict:
         return {
-            "name": "Bifrost Gateway (MCP)",
+            "name": "Нейрошлюз (MCP)",
             "badge": "paid",
-            "tag": "web_search, tg_search, crawl via NeuralDeep — through Bifrost MCP",
+            "tag": "web_search, tg_search, crawl via NeuralDeep — through Нейрошлюз MCP",
             "env_vars": [
                 {
-                    "key": "BIFROST_API_KEY",
-                    "prompt": "Bifrost virtual key (sk-bf-*)",
+                    "key": "NEUROSHLYUZ_API_KEY",
+                    "prompt": "Нейрошлюз API key",
                     "url": "https://router.rove-ai.ru",
                 },
             ],
@@ -183,7 +189,7 @@ class BifrostWebSearchProvider(WebSearchProvider):
         """
         client = self._get_client()
         if not client:
-            logger.warning("Bifrost key not set — Bifrost search unavailable")
+            logger.warning("Нейрошлюз key not set — search unavailable")
             return {"success": False, "error": "Bifrost key not set"}
 
         results: list[dict[str, Any]] = []

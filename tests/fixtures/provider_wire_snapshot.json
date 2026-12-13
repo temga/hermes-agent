@@ -4414,7 +4414,7 @@
  },
  "bifrost": {
   "api_mode": "chat_completions",
-  "base_url": "https://router.rove-ai.ru/v1",
+  "base_url": "https://router.rove-ai.ru/litellm/v1",
   "high": {
    "messages": [
     {

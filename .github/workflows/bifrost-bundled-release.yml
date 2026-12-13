@@ -22,7 +22,7 @@ on:
       ref:
         description: 'Commit SHA or branch to build (not published; release-candidate check)'
         required: true
-        default: 'bifrost-next'
+        default: 'neyroshlyuz-edition'
 
 permissions:
   contents: write
@@ -67,11 +67,11 @@ jobs:
               echo "::error::$tag must be an annotated tag"; exit 1
             fi
             git fetch --no-tags origin \
-              +refs/heads/bifrost-next:refs/remotes/origin/bifrost-next \
+              +refs/heads/neyroshlyuz-edition:refs/remotes/origin/neyroshlyuz-edition \
               +refs/heads/main:refs/remotes/origin/main
-            if ! git merge-base --is-ancestor "$sha" origin/bifrost-next \
+            if ! git merge-base --is-ancestor "$sha" origin/neyroshlyuz-edition \
               && ! git merge-base --is-ancestor "$sha" origin/main; then
-              echo "::error::$sha is not on bifrost-next or main"; exit 1
+              echo "::error::$sha is not on neyroshlyuz-edition or main"; exit 1
             fi
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
           else

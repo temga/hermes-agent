@@ -2,7 +2,7 @@
 
 Этот репозиторий — форк [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent),
 адаптированный под коммерческое использование внутри Wink и Ростелекома. Ядро агента остаётся
-upstream-ным; форк добавляет «один ключ на всё» через Bifrost Gateway, собственные установщики и
+upstream-ным; форк добавляет «один ключ на всё» через шлюз Нейрошлюз, собственные установщики и
 каналы обновлений, а также отключает отправку телеметрии в Nous.
 
 Принцип: **ядро не переписываем**. Вся функциональность Bifrost живёт в плагинах
@@ -16,7 +16,7 @@ upstream-ным; форк добавляет «один ключ на всё» �
   `hermes_cli/bifrost_edition.py`, скриптов установки и CI (например `hermes_cli/`, `agent/`,
   `gateway/`, `apps/desktop/src/`), объясните, зачем нужна правка ядра и нет ли пути без неё.
   Каждую правку ядра помечайте комментарием `Bifrost edition`.
-- **Каждая задача — своя ветка** `feat/…` / `fix/…` / `docs/…`, вливается в `bifrost-next`.
+- **Каждая задача — своя ветка** `feat/…` / `fix/…` / `docs/…`, вливается в `neyroshlyuz-edition`.
   Напрямую в `main` / `main-bifrost` не разрабатываем.
 - **Без явного «да» не пушить** в `main`, в `bifrost-edition`, не ставить и не пушить теги и не
   запускать сборку установщиков вручную: у Bifrost Edition живые клиенты, push в `main` сразу
@@ -31,10 +31,11 @@ upstream-ным; форк добавляет «один ключ на всё» �
 | | |
 |---|---|
 | Текущий релиз форка | `v0.22.5-bifrost.8` (коммит `d13a83e42d`, 2026-11-01) |
-| База upstream | релиз **v0.22.5** + `NousResearch/main` до `9bba78efa5` (2026-10-31) |
-| Последний релиз upstream | `v0.22.5` (2026-10-22) |
-| Отставание от `upstream/main` | 43 коммита (на 2026-11-01) |
-| Коммитов форка поверх базы | 118 (без merge-коммитов) |
+| В подготовке | `v0.23.2-bifrost.9` (заметки: `.github/release-notes/v0.23.2-bifrost.9.md`) |
+| База upstream (в `neyroshlyuz-edition`) | релиз **v0.23.2** + `NousResearch/main` до `f7e2898a` (2026-11-17) |
+| Последний релиз upstream | `v0.23.6` (2026-12-01) |
+| Отставание от `upstream/main` | 14 002 коммита (на 2026-12-13) |
+| Коммитов форка поверх базы | 144 (без merge-коммитов) |
 
 Таблица обновляется при каждой синхронизации с upstream. Проверить состояние на сейчас:
 
@@ -51,14 +52,15 @@ git rev-list --left-right --count upstream/main...HEAD
 ```
 
 Версия, которую видит пользователь (`hermes --version`, «О программе» в Desktop), имеет вид
-`0.22.5-bifrost.8[+N]`: база upstream плюс номер релиза форка (`hermes_cli/version_info.py`).
+`0.23.2-bifrost.9[+N]`: база upstream плюс номер релиза форка (`hermes_cli/version_info.py`).
 `base_version` при этом остаётся upstream-ной, поэтому проверки совместимости не меняются.
 
 ## Основные отличия от оригинального Hermes
 
-### 1. Bifrost Gateway — один ключ `sk-bf-*` на все сервисы
+### 1. Нейрошлюз — один ключ на все сервисы
 
-Пять встроенных плагинов направляют все сервисы на шлюз `https://router.rove-ai.ru/v1`:
+Пять встроенных плагинов направляют все сервисы на шлюз `https://router.rove-ai.ru/litellm/v1`
+(временный путь через Caddy: новый шлюз — LiteLLM, позже получит собственный TLS и домен):
 
 | Плагин | Что даёт |
 |---|---|
@@ -68,7 +70,7 @@ git rev-list --left-right --count upstream/main...HEAD
 | `plugins/transcription/bifrost` | распознавание речи (STT) |
 | `plugins/tts/bifrost` | синтез речи (TTS) |
 
-- Ключ: `BIFROST_API_KEY`, адрес шлюза: `BIFROST_BASE_URL` (в `.env`). Ключ берётся из профиля,
+- Ключ: `NEUROSHLYUZ_API_KEY`, адрес шлюза: `NEUROSHLYUZ_BASE_URL` (в `.env`). Ключ берётся из профиля,
   который обслуживает запрос, а не из окружения процесса.
 - `hermes_cli/bifrost_edition.py` один раз на профиль настраивает все сервисы на Bifrost и удаляет
   старые копии плагинов из `$HERMES_HOME/plugins/` (они перекрывали встроенные). Запускается
@@ -193,12 +195,13 @@ git rev-list --left-right --count upstream/main...HEAD
 | Ветка | Назначение |
 |---|---|
 | `main` (локально `main-bifrost`) | релизная ветка форка; push в неё видят все клиенты как «доступно обновление» |
-| `bifrost-next` | невыпущенные изменения; вливается в `main` только при подготовке релиза |
-| `feat/…`, `fix/…` | отдельная ветка на каждую задачу, вливается в `bifrost-next` |
-| `sync/upstream-<дата>` | синхронизация с upstream; после проверки `bifrost-next` перематывается на неё |
+| `neyroshlyuz-edition` | **основная ветка разработки**: невыпущенные изменения, сюда вливаются `feat/…`/`fix/…`; должна быть в origin |
+| `feat/…`, `fix/…` | отдельная ветка на каждую задачу, вливается в `neyroshlyuz-edition` |
+| `sync/upstream-<дата>` | синхронизация с upstream; после проверки `neyroshlyuz-edition` перематывается на неё |
 | `bifrost-edition` | авто-зеркало `main` для старых установщиков, вручную не трогать |
+| `bifrost-next` | заморожена: историческая база веток до перехода на `neyroshlyuz-edition`; новых вливаний нет |
 
-Релиз: влить `bifrost-next` в `main`, поставить аннотированный тег `v<upstream>-bifrost.<N>`
+Релиз: влить `neyroshlyuz-edition` в `main`, поставить аннотированный тег `v<upstream>-bifrost.<N>`
 (N продолжает счёт при смене базы: `bifrost.6` на 0.21.5, `bifrost.7`–`bifrost.8` на 0.22.5) и
 отправить тег — это запускает `bifrost-bundled-release.yml`: сборка bundled-приложений,
 network-isolated smoke и публикация DMG/NSIS в GitHub release форка. До зелёного smoke
@@ -207,8 +210,8 @@ network-isolated smoke и публикация DMG/NSIS в GitHub release фор
 
 ## Синхронизация с upstream
 
-1. `git fetch upstream --tags`, создать `sync/upstream-<дата>` от `bifrost-next`.
+1. `git fetch upstream --tags`, создать `sync/upstream-<дата>` от `neyroshlyuz-edition`.
 2. `git merge upstream/main`, разрешить конфликты (см. «Изменённые файлы ядра»).
 3. Прогнать `python scripts/check` и `scripts/run_tests.sh`; часть тестов падает и на чистом
    upstream в этом окружении — сравнивать с базой upstream, прежде чем считать что-то регрессией.
-4. Перемотать `bifrost-next` на `sync/upstream-<дата>` (fast-forward) и обновить таблицу «Версия и база upstream» выше.
+4. Перемотать `neyroshlyuz-edition` на `sync/upstream-<дата>` (fast-forward) и обновить таблицу «Версия и база upstream» выше.

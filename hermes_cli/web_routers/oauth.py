@@ -808,7 +808,7 @@ async def disconnect_oauth_provider(provider_id: str, request: Request, profile:
             _log.info("oauth/disconnect: %s", provider_id)
             return {"ok": True, "provider": provider_id}
         if provider_id == "bifrost":
-            cleared = _clear_env_var("BIFROST_API_KEY")
+            cleared = _clear_env_var("NEUROSHLYUZ_API_KEY") | _clear_env_var("BIFROST_API_KEY")
             if not cleared:
                 raise _disconnect_http_error(409, provider["name"])
             _log.info("oauth/disconnect: %s (cleared=%s)", provider_id, cleared)

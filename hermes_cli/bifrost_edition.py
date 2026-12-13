@@ -91,8 +91,75 @@ def configure(cfg: dict) -> dict:
     return cfg
 
 
+# Env names written before the Neuroshlyuz rename -> current names.
+_LEGACY_ENV_RENAMES = (
+    ("BIFROST_API_KEY", "NEUROSHLYUZ_API_KEY"),
+    ("BIFROST_BASE_URL", "NEUROSHLYUZ_BASE_URL"),
+    ("BIFROST_IMAGE_MODEL", "NEUROSHLYUZ_IMAGE_MODEL"),
+)
+
+
+def _migrate_env_file(env_path: Path) -> list[str]:
+    """Rename pre-rename ``BIFROST_*`` entries in one ``.env`` file under its write lock.
+
+    Value presence is decided by the canonical dotenv tokenizer (``load_env_file``): a valued
+    entry under the new name wins; an empty placeholder (``KEY=``, ``KEY=""``) is replaced by
+    the moved value, and the old lines are dropped either way. Writes back atomically once
+    when something moved; returns the renamed variable names."""
+    from agent.secret_scope import invalidate_env_file_cache, load_env_file
+    from hermes_cli.config import (
+        _env_line_defines_key,
+        _env_write_lock,
+        _quote_env_value,
+        _read_env_lines,
+        _write_env_lines,
+    )
+
+    if not env_path.exists():
+        return []
+    with _env_write_lock(env_path):
+        parsed = load_env_file(env_path)
+        moved = [old for old, _new in _LEGACY_ENV_RENAMES if old in parsed]
+        if not moved:
+            return []
+        lines = _read_env_lines(env_path)
+        for old, new in _LEGACY_ENV_RENAMES:
+            if old not in parsed:
+                continue
+            value = parsed[old]
+            lines = [line for line in lines if not _env_line_defines_key(line, old)]
+            if value and not parsed.get(new):
+                lines = [line for line in lines if not _env_line_defines_key(line, new)]
+                if lines and not lines[-1].endswith("\n"):
+                    lines[-1] += "\n"
+                lines.append(f"{new}={_quote_env_value(value)}\n")
+        _write_env_lines(env_path, lines, preserve_mode=True)
+        invalidate_env_file_cache(env_path)
+    return moved
+
+
+def migrate_legacy_env() -> list[str]:
+    """Move pre-rename ``BIFROST_*`` entries of the current profile's ``.env`` to their new names."""
+    from hermes_cli.config import get_env_path
+
+    return _migrate_env_file(get_env_path())
+
+
+def migrate_legacy_env_all_profiles() -> list[str]:
+    """``hermes update`` hook: migrate every profile's ``.env``; returns ``<profile>: <var>`` lines."""
+    from hermes_cli.profiles import list_profiles
+
+    return [
+        f"{profile.name}: {var}"
+        for profile in list_profiles()
+        for var in _migrate_env_file(profile.path / ".env")
+    ]
+
+
 def main() -> int:
     home = get_hermes_home()
+    for old in migrate_legacy_env():
+        _log(f"Renamed {old} in .env (the gateway is now Нейрошлюз)")
     for plugin in remove_legacy_copies(home):
         _log(f"Removed pre-bundle plugin copy (the build ships it now): {plugin}")
     if any((home / done).is_file() for done in (STAMP, _LEGACY_DESKTOP_STAMP)):
@@ -104,7 +171,7 @@ def main() -> int:
     stamp = home / STAMP
     stamp.parent.mkdir(parents=True, exist_ok=True)
     stamp.write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n", encoding="utf-8")
-    _log("Configured all service providers -> bifrost; one BIFROST_API_KEY (sk-bf-*) powers LLM + image gen + web + STT + TTS")
+    _log("Configured all service providers -> bifrost; one NEUROSHLYUZ_API_KEY (sk-bf-*) powers LLM + image gen + web + STT + TTS")
     return 0
 
 
@@ -112,5 +179,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:  # Bifrost setup is optional: never fail the install over it.
-        print(f"[!] Bifrost setup failed: {exc}", file=sys.stderr)
+        print(f"[!] Нейрошлюз: ошибка настройки: {exc}", file=sys.stderr)
         sys.exit(0)

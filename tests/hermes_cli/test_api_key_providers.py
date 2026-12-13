@@ -385,7 +385,7 @@ class TestHasAnyProviderConfigured:
         )
 
     def test_bifrost_provider_without_key_is_not_configured(self, monkeypatch, tmp_path):
-        """Bifrost provider + base_url in config but NO BIFROST_API_KEY anywhere
+        """Bifrost provider + base_url in config but NO NEUROSHLYUZ_API_KEY anywhere
         must NOT count as configured — install.sh / bifrost-plugins-bootstrap.ts
         set provider+base_url at install time, before the user has entered a key.
         Onboarding must still appear so the user can enter their sk-bf-* key.
@@ -396,7 +396,7 @@ class TestHasAnyProviderConfigured:
             "model": {
                 "default": "neuraldeep/gpt-oss-120b",
                 "provider": "bifrost",
-                "base_url": "https://router.rove-ai.ru/v1",
+                "base_url": "https://router.rove-ai.ru/litellm/v1",
             },
         }))
         # Prevent provider-specific auth fallbacks (e.g. gh auth on the test
@@ -407,22 +407,22 @@ class TestHasAnyProviderConfigured:
         # installed in the test's tmp HERMES_HOME (auto-extend only runs when
         # the plugin directory exists).
         self._ensure_bifrost_in_registry(monkeypatch)
-        # BIFROST_API_KEY is cleared by _clear_provider_env
+        # NEUROSHLYUZ_API_KEY is cleared by _clear_provider_env
         from hermes_cli.main import _has_any_provider_configured
         assert _has_any_provider_configured() is False
 
     def test_bifrost_provider_with_key_is_configured(self, monkeypatch, tmp_path):
-        """Bifrost provider + BIFROST_API_KEY in env → configured."""
+        """Bifrost provider + NEUROSHLYUZ_API_KEY in env → configured."""
         import hermes_yaml as yaml
         hermes_home = self._setup_home(monkeypatch, tmp_path)
         (hermes_home / "config.yaml").write_text(yaml.safe_dump({
             "model": {
                 "default": "neuraldeep/gpt-oss-120b",
                 "provider": "bifrost",
-                "base_url": "https://router.rove-ai.ru/v1",
+                "base_url": "https://router.rove-ai.ru/litellm/v1",
             },
         }))
-        monkeypatch.setenv("BIFROST_API_KEY", "sk-bf-test")
+        monkeypatch.setenv("NEUROSHLYUZ_API_KEY", "sk-bf-test")
         monkeypatch.setattr("hermes_cli.auth.get_auth_status", lambda _pid: {})
         self._ensure_bifrost_in_registry(monkeypatch)
         from hermes_cli.main import _has_any_provider_configured
@@ -441,10 +441,10 @@ class TestHasAnyProviderConfigured:
         if "bifrost" not in PROVIDER_REGISTRY:
             PROVIDER_REGISTRY["bifrost"] = ProviderConfig(
                 id="bifrost",
-                name="Bifrost Gateway",
+                name="Нейрошлюз",
                 auth_type="api_key",
-                inference_base_url="https://router.rove-ai.ru/v1",
-                api_key_env_vars=("BIFROST_API_KEY",),
+                inference_base_url="https://router.rove-ai.ru/litellm/v1",
+                api_key_env_vars=("NEUROSHLYUZ_API_KEY",),
                 base_url_env_var="",
             )
 

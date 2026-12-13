@@ -295,7 +295,7 @@ export const zhHantBoot = {
     chooseLater: '稍後再選擇提供方',
     recommended: '建議',
     connected: '已連線',
-    bifrostPitch: 'Rostelecom 與 Wink 員工的標準閘道：一個 sk-bf-* 金鑰',
+    bifrostPitch: 'Rostelecom 與 Wink 員工的標準閘道：一個金鑰通行所有服務',
     featuredPitch: '一個訂閱，300+ 前沿模型',
     fireworksPitch: '直接模型 API — Fireworks 託管的前沿模型',
     localModelsTitle: '本地執行模型',

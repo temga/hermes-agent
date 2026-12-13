@@ -1,21 +1,21 @@
 """Bifrost image generation backend.
 
-Routes image generation through the Bifrost gateway's OpenAI-compatible
-``POST /v1/images/generations`` endpoint. Uses the same ``BIFROST_API_KEY``
-(sk-bf-*) as the LLM provider — no separate credentials needed.
+Routes image generation through the gateway's OpenAI-compatible
+``POST /v1/images/generations`` endpoint. Uses the same ``NEUROSHLYUZ_API_KEY``
+as the LLM provider — no separate credentials needed.
 
 Configuration (config.yaml)::
 
     image_gen:
       provider: bifrost
-      model: openai/gpt-image-2          # default model
-      bifrost:
-        base_url: https://router.rove-ai.ru  # optional override (without /v1)
+      model: routerai/openai/gpt-image-2   # default model
+    model:
+      base_url: https://router.rove-ai.ru/litellm/v1  # optional override (or NEUROSHLYUZ_BASE_URL)
 
 Environment variables::
 
-    BIFROST_API_KEY=sk-bf-...            # required
-    BIFROST_BASE_URL=https://router.rove-ai.ru/v1  # optional, for non-default gateway
+    NEUROSHLYUZ_API_KEY=sk-...                            # required
+    NEUROSHLYUZ_BASE_URL=https://router.rove-ai.ru/litellm/v1  # optional, for non-default gateway
 
 Output: base64-encoded images saved to ``$HERMES_HOME/cache/images/``.
 """
@@ -57,9 +57,8 @@ _ASPECT_TO_SIZE = {
     "portrait": "1024x1536",
 }
 
-# Curated model catalog — Bifrost requires provider prefix (routerai/)
-# for image models. The gateway proxies to routerai which offers 38+ models.
-# Users can set any model id in config.yaml as long as it has the routerai/ prefix.
+# Curated model catalog — ids from the gateway's live /v1/models listing. Users can set
+# any model id in config.yaml as long as the gateway's catalog carries it.
 _MODELS: dict[str, dict[str, Any]] = {
     "routerai/openai/gpt-image-2": {
         "display": "GPT Image 2",
@@ -67,29 +66,17 @@ _MODELS: dict[str, dict[str, Any]] = {
         "strengths": "High quality, strong prompt adherence, text-in-image",
         "price": "~1 ₽/img",
     },
-    "routerai/openai/gpt-image-1": {
-        "display": "GPT Image 1 (legacy)",
-        "speed": "~15s",
-        "strengths": "Previous generation, may be deprecated",
-        "price": "~1 ₽/img",
-    },
-    "routerai/black-forest-labs/flux.2-klein": {
-        "display": "Flux 2 Klein",
-        "speed": "~5s",
-        "strengths": "Fast, photorealistic, good for landscapes",
-        "price": "~0.5 ₽/img",
-    },
-    "routerai/black-forest-labs/flux.2-pro": {
-        "display": "Flux 2 Pro",
-        "speed": "~10s",
-        "strengths": "Top quality, best prompt adherence",
-        "price": "~2 ₽/img",
-    },
-    "routerai/bytedance/seedream-4.0": {
-        "display": "Seedream 4.0",
+    "bytedance-seed/seedream-5-5": {
+        "display": "Seedream 5.5",
         "speed": "~8s",
         "strengths": "Strong aesthetic quality, good for art",
         "price": "~0.8 ₽/img",
+    },
+    "image-generation": {
+        "display": "Image Generation (gateway default)",
+        "speed": "~10s",
+        "strengths": "Gateway-routed default image model",
+        "price": "per gateway pricing",
     },
 }
 
@@ -103,7 +90,7 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     @property
     def display_name(self) -> str:
-        return "Bifrost Gateway"
+        return "Нейрошлюз"
 
     def is_available(self) -> bool:
         return bool(resolve_bifrost_key())
@@ -120,10 +107,10 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     def get_setup_schema(self) -> dict:
         return {
-            "name": "Bifrost Gateway",
+            "name": "Нейрошлюз",
             "badge": "free",
             "env_vars": [
-                {"key": "BIFROST_API_KEY", "prompt": "Bifrost virtual key (sk-bf-*)",
+                {"key": "NEUROSHLYUZ_API_KEY", "prompt": "Нейрошлюз API key",
                  "url": "https://router.rove-ai.ru", "secret": True},
             ],
         }
@@ -133,7 +120,7 @@ class BifrostImageGenProvider(ImageGenProvider):
 
     def _resolve_base_url(self) -> str:
         """Resolve gateway base URL from env or config."""
-        # BIFROST_BASE_URL may include /v1 or not — strip it for image endpoint
+        # NEUROSHLYUZ_BASE_URL may include /v1 or not — strip it for image endpoint
         url = resolve_bifrost_base_url()
         # Strip trailing /v1 (we add it in the request path)
         url = url.removesuffix("/v1")
@@ -143,7 +130,7 @@ class BifrostImageGenProvider(ImageGenProvider):
         if model:
             return model
         # Check provider-specific config: image_gen.bifrost.model
-        cfg_model = os.environ.get("BIFROST_IMAGE_MODEL", "")
+        cfg_model = os.environ.get("NEUROSHLYUZ_IMAGE_MODEL") or os.environ.get("BIFROST_IMAGE_MODEL", "")
         if cfg_model:
             return cfg_model
         return DEFAULT_MODEL
@@ -162,7 +149,7 @@ class BifrostImageGenProvider(ImageGenProvider):
         api_key = resolve_bifrost_key()
         if not api_key:
             return error_response(
-                error="Bifrost key not found (set BIFROST_API_KEY or add a Bifrost custom provider)",
+                error="Нейрошлюз key not found (set NEUROSHLYUZ_API_KEY)",
                 error_type="auth_required",
                 provider=self.name,
                 model=model or DEFAULT_MODEL,

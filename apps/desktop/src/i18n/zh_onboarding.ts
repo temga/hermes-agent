@@ -15,7 +15,7 @@ export const zhOnboarding: TranslationOverrides['onboarding'] = {
   chooseLater: '稍后再选择提供方',
   recommended: '推荐',
   connected: '已连接',
-  bifrostPitch: 'Rostelecom 和 Wink 员工的标准网关：一个 sk-bf-* 密钥',
+  bifrostPitch: 'Rostelecom 和 Wink 员工的标准网关：一个密钥通行所有服务',
   featuredPitch: '一个订阅，300+ 前沿模型',
   fireworksPitch: '直接模型 API — Fireworks 托管的前沿模型',
   routerAiPitch: '俄罗斯的 OpenAI 兼容 API 聚合平台 — 300+ 模型，支持本地支付',

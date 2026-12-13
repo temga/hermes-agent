@@ -20,7 +20,7 @@ def two_homes(tmp_path, monkeypatch):
     for home in (launch, served):
         home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(launch))
-    monkeypatch.delenv("BIFROST_API_KEY", raising=False)
+    monkeypatch.delenv("NEUROSHLYUZ_API_KEY", raising=False)
     return launch, served
 
 
@@ -30,7 +30,7 @@ def _in_scope(home: Path):
 
 def test_served_profile_key_found_outside_os_environ(two_homes):
     _, served = two_homes
-    (served / ".env").write_text("BIFROST_API_KEY=sk-bf-served\n", encoding="utf-8")
+    (served / ".env").write_text("NEUROSHLYUZ_API_KEY=sk-bf-served\n", encoding="utf-8")
     token = _in_scope(served)
     try:
         assert BifrostWebSearchProvider().is_available()

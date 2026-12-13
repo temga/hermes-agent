@@ -228,9 +228,9 @@ export const PROVIDER_GROUPS: ProviderPrefix[] = [
     priority: 23
   },
   {
-    prefix: 'BIFROST_',
-    name: 'Bifrost Gateway',
-    description: 'Bifrost AI Gateway — единый шлюз: LLM, image gen, search. Один ключ sk-bf-* для всех провайдеров',
+    prefix: 'NEUROSHLYUZ_',
+    name: 'Нейрошлюз',
+    description: 'Нейрошлюз — единый шлюз: LLM, image gen, search. Один ключ для всех сервисов',
     docsUrl: 'https://router.rove-ai.ru',
     priority: 24
   }
