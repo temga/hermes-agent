@@ -357,7 +357,15 @@ export async function runDesktopChatSmoke(page: Page, options: DesktopChatSmokeO
       { timeout: 90_000, message: 'A new completed assistant reply must follow the new user message' }).toBe(true)
     // An empty idle composer offers voice chat; older desktops retain Send.
     // Stop and the streaming marker must settle even when all reply text arrived.
-    await expect(page.locator('[data-slot="composer-root"] button[aria-label="Start voice conversation"]:visible, [data-slot="composer-root"] button[type="submit"][aria-label="Send"]:visible')).toBeVisible({ timeout: 90_000 })
+    // Bifrost edition: the fork's desktop localizes to Russian; match EN + RU labels.
+    const idleControls = [
+      'button[aria-label="Start voice conversation"]',
+      'button[aria-label="Начать голосовой разговор"]',
+      'button[type="submit"][aria-label="Send"]',
+      'button[type="submit"][aria-label="Отправить"]'
+    ]
+    await expect(page.locator(idleControls.map(sel => `[data-slot="composer-root"] ${sel}:visible`).join(', ')))
+      .toBeVisible({ timeout: 90_000 })
     const pair = newCompletedPair(await readTranscript(page), beforeIds, prompt)
 
     if (!pair) {
