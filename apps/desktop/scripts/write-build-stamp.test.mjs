@@ -131,6 +131,34 @@ test('Bifrost edition: NSIS bundled Windows builds update via electron-updater',
   assert.equal(buildStampPayload(baseStamp, { HERMES_DESKTOP_VARIANT: 'bundled' }, 'win32', { runtime }).updateMechanism, 'app-installer')
 })
 
+test('Bifrost edition: release tag stamps the edition for Python version_info', () => {
+  const stamp = buildStampPayload(baseStamp, {
+    HERMES_DESKTOP_VARIANT: 'bundled',
+    HERMES_PAYLOAD_TAG: 'v0.23.2-bifrost.9',
+    HERMES_PAYLOAD_VERSION: '0.23.2-bifrost.9'
+  }, 'darwin', { runtime })
+  assert.equal(stamp.baseVersion, '0.23.2')
+  assert.equal(stamp.displayVersion, '0.23.2-bifrost.9')
+  assert.equal(stamp.edition, 'bifrost.9')
+  assert.equal(stamp.tag, 'v0.23.2-bifrost.9')
+  assert.equal(stamp.updateMechanism, 'electron-updater')
+})
+
+test('upstream and commit builds do not stamp a Bifrost edition', () => {
+  const upstream = buildStampPayload(baseStamp, {
+    HERMES_DESKTOP_VARIANT: 'bundled',
+    HERMES_PAYLOAD_TAG: 'v1.2.3',
+    HERMES_PAYLOAD_VERSION: '1.2.3'
+  }, 'darwin', { runtime })
+  assert.equal(upstream.edition, undefined)
+  const commit = buildStampPayload(baseStamp, {
+    HERMES_DESKTOP_VARIANT: 'bundled',
+    HERMES_BUILD_COMMIT: baseStamp.commit,
+    HERMES_PAYLOAD_VERSION: '0.23.2'
+  }, 'darwin', { runtime })
+  assert.equal(commit.edition, undefined)
+})
+
 test('commit builds retain exact provenance without entering an update channel', () => {
   for (const platform of ['win32', 'darwin']) {
     const env = { HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: baseStamp.commit }

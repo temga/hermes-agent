@@ -219,6 +219,8 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
     throw new Error('Commit builds cannot also set a release tag')
   }
   const version = env.HERMES_PAYLOAD_VERSION || (env.HERMES_PAYLOAD_TAG || '').replace(/^v/, '') || null
+  // Bifrost edition: version_info recomputes display_version from baseVersion + edition.
+  const edition = /^v\d+\.\d+\.\d+-(bifrost(?:-setup)?\.\d+)$/.exec(env.HERMES_PAYLOAD_TAG || '')?.[1] ?? null
   // The bundle's baked runtime defaults/clears, recorded as data so the smoke
   // driver can predict the app's resolved Hermes home without reimplementing
   // the banner. Only commit bundles carry one, but the field is harmless when
@@ -270,6 +272,7 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
 
     updateMechanism: commitBuild ? 'external' : updateMechanism,
     tag: channelBuild?.receiverCandidate ? channelBuild.releaseTag : env.HERMES_PAYLOAD_TAG || null,
+    ...(edition ? { edition } : {}),
     ...(bundleEnv ? { bundleEnv } : {}),
     ...(bundled ? { runtime: payload.runtime } : {})
   }
