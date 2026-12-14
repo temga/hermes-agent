@@ -48,6 +48,25 @@ test('explicit stable tag owns the package version, independent of checkout meta
   }
 })
 
+test('Bifrost edition tag resolves the stable native quad and full file version', () => {
+  const desktop = makeFakeDesktop('0.0.0')
+  const epoch = Math.floor(Date.UTC(2026, 11, 14, 19, 30, 0) / 1000)
+  execFileSync.mockImplementation((cmd, args) => {
+    if (args[0] === 'for-each-ref') return `${epoch}\n`
+    throw new Error(`unexpected git call ${cmd} ${args.join(' ')}`)
+  })
+  try {
+    const bifrost = msix.appIdentity(desktop, 'v0.23.2-bifrost.9')
+    assert.equal(bifrost.version, '2026.8347.1800.0')
+    assert.equal(bifrost.fileVersion, '0.23.2-bifrost.9')
+    assert.equal(bifrost.name, 'HermesBundled')
+    assert.throws(() => msix.appIdentity(desktop, 'v0.23.2-bifrost.0'), /release tag/)
+    assert.throws(() => msix.appIdentity(desktop, 'v0.23.2-bifrost.9-rc.1'), /release tag/)
+  } finally {
+    fs.rmSync(desktop, { recursive: true, force: true })
+  }
+})
+
 test('stable and canary use their own native build-time quads', () => {
   const desktop = makeFakeDesktop('0.27.1')
   const epoch = Math.floor(Date.UTC(2026, 7, 29, 1, 2, 3) / 1000)

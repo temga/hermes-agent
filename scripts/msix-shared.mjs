@@ -76,6 +76,8 @@ export function contentTypeFor(filename) {
 const VERSION_CORE = '(?:0|[1-9]\\d{0,2})\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)'
 const CANARY_TAG_RE = new RegExp(`^v(${VERSION_CORE})\\+canary\\.(20\\d{6}T\\d{6}Z)$`)
 const STABLE_TAG_RE = new RegExp(`^v${VERSION_CORE}$`)
+// Bifrost edition: fork stable releases carry a -bifrost.N suffix (scripts/termux/deb_version.py).
+const BIFROST_TAG_RE = new RegExp(`^v${VERSION_CORE}-bifrost\\.[1-9]\\d*$`)
 
 /**
  * @param {string} stamp YYYYMMDDTHHMMSSZ
@@ -133,7 +135,7 @@ while remaining monotonic across month boundaries.
 */
 export function nativeQuad(ref, epochSeconds) {
   if (CANARY_TAG_RE.test(ref)) return canaryPackageVersionAt(epochSeconds)
-  if (STABLE_TAG_RE.test(ref)) return storePackageVersionAt(epochSeconds)
+  if (STABLE_TAG_RE.test(ref) || BIFROST_TAG_RE.test(ref)) return storePackageVersionAt(epochSeconds)
   throw new Error('Native package version requires a current release tag')
 }
 
@@ -262,7 +264,7 @@ export function appIdentity(desktopDir, tag = process.env.HERMES_PAYLOAD_TAG || 
     return { identity, version: nativeQuad(String(tag), releaseEpoch(String(tag), repoRoot)),
       fileVersion: String(tag).slice(1), name: identity.artifactNamePascal }
   }
-  if (CANARY_TAG_RE.test(String(tag)) || (tag && STABLE_TAG_RE.test(tag))) {
+  if (CANARY_TAG_RE.test(String(tag)) || (tag && (STABLE_TAG_RE.test(tag) || BIFROST_TAG_RE.test(tag)))) {
     return {
       identity,
       version: nativeQuad(String(tag), releaseEpoch(String(tag), repoRoot)),

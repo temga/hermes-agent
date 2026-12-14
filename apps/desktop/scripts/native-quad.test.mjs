@@ -13,6 +13,12 @@ test('stable keeps the store quad while canary uses yy.mmdd.hh.mmss', () => {
   assert.equal(nativeQuad('v0.21.4+canary.20260922T001403Z', EPOCH), '26.922.0.1403')
 })
 
+test('Bifrost edition release uses the stable quad and rejects malformed suffixes', () => {
+  assert.equal(nativeQuad('v0.23.2-bifrost.9', EPOCH), '2026.6336.843.0')
+  assert.throws(() => nativeQuad('v0.23.2-bifrost.0', EPOCH))
+  assert.throws(() => nativeQuad('v0.23.2-bifrost.9-rc.1', EPOCH))
+})
+
 test('historical release identities are rejected', () => {
   assert.throws(() => nativeQuad('v0.21.4-canary.20260922T001403Z', EPOCH))
   assert.throws(() => nativeQuad('v2026.9.21', EPOCH))
