@@ -29,11 +29,18 @@ repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 proxy_port=$(/usr/bin/python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
 /usr/bin/python3 "$repo/scripts/bifrost/blackhole_proxy.py" "$proxy_port" &
 proxy_pid=$!
-trap 'kill "$proxy_pid" 2>/dev/null || true' EXIT
+cleanup() {
+  status=$?
+  kill "$proxy_pid" 2>/dev/null || true
+  wait "$proxy_pid" 2>/dev/null || true
+  exit "$status"
+}
+trap cleanup EXIT
 
 export HTTPS_PROXY="http://127.0.0.1:$proxy_port" HTTP_PROXY="http://127.0.0.1:$proxy_port" \
        ALL_PROXY="http://127.0.0.1:$proxy_port"
-export NO_PROXY="127.0.0.1,localhost,::1" no_proxy="$NO_PROXY"
+export NO_PROXY="127.0.0.1,localhost,::1"
+export no_proxy="$NO_PROXY"
 
 smoke_args=(--artifact "$artifact" --arch "$arch" --commit "$commit" --work "$work" --out "$out")
 [[ -n $tag ]] && smoke_args+=(--tag "$tag")
